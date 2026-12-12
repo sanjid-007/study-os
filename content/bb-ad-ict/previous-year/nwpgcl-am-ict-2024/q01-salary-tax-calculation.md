@@ -17,10 +17,10 @@ examAuthority: BUET
 questionOrder: 1
 sourcePage: Compact IT p.290-291
 hasErrata: true
-errataNote: "The printed table on p.290 lists 10% for the 250,001-500,000 slab (plus typos '5000000' and '100000'), while the book's C code multiplies by 0.05 (5%) and adds 12,500 base tax. Below we show the exact progressive slab calculation matching the 10% table and flag the book's 5% discrepancy."
+errataNote: "Multiple errata on pp.290-291: (1) The printed table lists 0% / 10% / 20% / 30% slabs (with digit typos '5000000', '100000', '>10,00000'), but Part (a)'s C code multiplies the 250,001-500,000 slab by 0.05 (5%) and carries base taxes of 12,500 and 112,500 instead of 25,000 and 125,000 -- underreporting tax on 1,500,000 as 262,500 instead of 275,000. (2) Part (b)'s C code ignores the progressive slab table entirely and applies a flat 15% tax (salary * 0.15)."
 inMistakeVault: true
-memoryHook: "In progressive tax slabs, tax ONLY the slice inside each bracket -- never multiply the entire salary by the top bracket's rate."
-version: 1
+memoryHook: "With 0% / 10% / 20% / 30% slabs, cumulative base taxes entering the 20% and 30% brackets are 25,000 and 125,000 -- never apply a flat rate to the whole salary."
+version: 2
 tags:
   - c-programming
   - nwpgcl
@@ -31,69 +31,72 @@ tags:
 
 ## Problem Statement
 
-An organization computes annual income tax using a progressive slab table based on each employee's annual salary (in BDT):
+An organization computes annual income tax using the progressive slab table below:
 
-- **(a)** Write a C function `calculateTax(double salary)` that calculates the exact annual income tax according to the progressive slab schedule below.
-- **(b)** Write a C program that reads the names and annual salaries of **3 employees**, computes each employee's tax, and prints the name and tax of the **highest tax-paying employee**.
+- **(a)** Write a program (in any language, here C) to calculate the total annual tax of an employee.
+- **(b)** Given the salaries of **3 employees**, find and print the **highest tax-paying employee**.
 
-## Progressive Tax Slab Breakdown
+## Progressive Tax Slab Breakdown (Printed 0% / 10% / 20% / 30% Schedule)
 
 | Annual Salary Range (BDT) | Taxable Slice Width | Marginal Rate | Cumulative Base Tax Entering Slab |
 |---|---|---|---|
 | `0` to `250,000` | `250,000` | `0%` | `0` |
-| `250,001` to `500,000` | `250,000` | `10%` *(book code erroneously uses 5%)* | `0` |
-| `500,001` to `1,000,000` | `500,000` | `15%` | `25,000` *(250,000 x 10%)* |
-| Above `1,000,000` | `salary - 1,000,000` | `20%` | `100,000` *(25,000 + 500,000 x 15%)* |
+| `250,001` to `500,000` | `250,000` | `10%` *(book Part a code erroneously uses `5%`)* | `0` |
+| `500,001` to `1,000,000` | `500,000` | `20%` | `25,000` *(250,000 x 10%)* |
+| Above `1,000,000` | `salary - 1,000,000` | `30%` | `125,000` *(25,000 + 500,000 x 20%)* |
 
-> **Book Discrepancy Note (p.290-291):** Because the book's printed solution uses `0.05` on the second slab (`250,000 x 0.05 = 12,500`), its base taxes shift to `12,500` and `87,500`. Always match the rate printed in the actual exam question sheet on exam day.
+### Worked Check (`income = 1,500,000`)
 
-## Clean C Solution (Parts a & b)
+$$\text{Tax} = 0 + (250{,}000 \times 0.10) + (500{,}000 \times 0.20) + (500{,}000 \times 0.30) = 25{,}000 + 100{,}000 + 150{,}000 = 275{,}000.00$$
+
+> **Book Errata Breakdown (pp. 290-291):**
+> 1. In Part (a), the book's C code writes `(income - 250000) * 0.05` and carries `12500` and `112500` forward, giving `262,500.00` instead of `275,000.00` for `1,500,000` (and also has a format-specifier typo `%0.21f` instead of `%.2f`).
+> 2. In Part (b), the book defines `float calculateTax(float salary) { return salary * 0.15; }`, abandoning the progressive slab schedule for a flat `15%` rate (`1,200,000 * 0.15 = 180,000`). Both parts should reuse the exact same progressive `calculateTax()` function below.
+
+## Clean C Solution (Parts a & b Unified)
 
 ```c
 #include <stdio.h>
 
-typedef struct {
-    char name[64];
-    double salary;
-    double tax;
-} Employee;
-
-/* Part (a): Progressive slab tax matching the 0% / 10% / 15% / 20% table */
-double calculateTax(double salary) {
-    if (salary <= 250000.0) {
+/* Part (a): Progressive slab tax matching the 0% / 10% / 20% / 30% table */
+double calculateTax(double income) {
+    if (income <= 250000.0) {
         return 0.0;
-    } else if (salary <= 500000.0) {
-        return (salary - 250000.0) * 0.10;
-    } else if (salary <= 1000000.0) {
-        return 25000.0 + (salary - 500000.0) * 0.15;
+    } else if (income <= 500000.0) {
+        return (income - 250000.0) * 0.10;
+    } else if (income <= 1000000.0) {
+        return 25000.0 + (income - 500000.0) * 0.20;
     } else {
-        return 100000.0 + (salary - 1000000.0) * 0.20;
+        return 125000.0 + (income - 1000000.0) * 0.30;
     }
 }
 
-/* Part (b): Read 3 employees and find the highest taxpayer */
+/* Part (b): Read 3 employee salaries and identify the highest taxpayer */
 int main(void) {
-    Employee emp[3];
-    int maxIdx = 0;
+    double salary[3], tax[3];
+    int maxTaxIndex = 0;
 
     for (int i = 0; i < 3; i++) {
-        printf("Enter employee %d name (single word) and annual salary: ", i + 1);
-        scanf("%63s %lf", emp[i].name, &emp[i].salary);
-        emp[i].tax = calculateTax(emp[i].salary);
+        printf("Enter salary for employee %d (Taka): ", i + 1);
+        scanf("%lf", &salary[i]);
+        tax[i] = calculateTax(salary[i]);
 
-        if (emp[i].tax > emp[maxIdx].tax) {
-            maxIdx = i;
+        if (tax[i] > tax[maxTaxIndex]) {
+            maxTaxIndex = i;
         }
     }
 
-    printf("\nHighest Taxpayer: %s\n", emp[maxIdx].name);
-    printf("Annual Salary   : %.2f\n", emp[maxIdx].salary);
-    printf("Total Tax Due   : %.2f\n", emp[maxIdx].tax);
+    printf("\nEmployee with the highest tax:\n");
+    printf("Employee Number: %d\n", maxTaxIndex + 1);
+    printf("Salary: Taka %.2f\n", salary[maxTaxIndex]);
+    printf("Tax Paid: Taka %.2f\n", tax[maxTaxIndex]);
 
     return 0;
 }
 ```
 
-## Exam Trap: Progressive vs. Flat Taxation
+## Sample Run (Same Inputs as Book p. 291)
 
-A very common written-exam mistake is writing `return salary * 0.15;` for salaries between `500,001` and `1,000,000`. That applies a **flat tax** to the entire income instead of a **progressive slab tax**, producing a discontinuous jump at `500,001`. Always accumulate the maximum tax from every lower slab and apply the current rate strictly to `(salary - slabLowerBound)`.
+- Employee 1 (`250,000`) -> Tax = `0.00`
+- Employee 2 (`1,200,000`) -> Tax = `125,000 + 200,000 * 0.30` = **`185,000.00`** *(Highest)*
+- Employee 3 (`1,010,101`) -> Tax = `125,000 + 10,101 * 0.30` = `128,030.30`

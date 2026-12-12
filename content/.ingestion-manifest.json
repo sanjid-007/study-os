@@ -1,6 +1,120 @@
 {
   "schemaVersion": 1,
   "inboxDir": "G:\\My Drive\\Studyos",
-  "lastRunAt": null,
-  "processedFiles": {}
+  "lastRunAt": "2026-12-13T02:58:00+06:00",
+  "processedFiles": {
+    "551b2fee1a3612230e6aea01f2f413ea4c452dc81b9722cafcfbb3dc2662dd73": {
+      "fileName": "File_000.png",
+      "relativePath": "File_000.png",
+      "ingestedAt": "2026-12-13T02:58:00+06:00",
+      "cardIds": [
+        "nwpgcl-2024-q1",
+        "nwpgcl-2024-q2"
+      ],
+      "status": "ingested"
+    },
+    "07081b4b5391ac7bb2eafa7cc87f2c10e88ab1c93749410a52982f44928fd3bc": {
+      "fileName": "IMG_2182.JPG",
+      "relativePath": "IMG_2182.JPG",
+      "ingestedAt": "2026-12-13T02:58:00+06:00",
+      "cardIds": [
+        "nwpgcl-2024-q2",
+        "nwpgcl-2024-q3",
+        "nwpgcl-2024-q4",
+        "nwpgcl-2024-q5"
+      ],
+      "status": "ingested"
+    },
+    "7f18a7e8adfd9aec50eeed2178d50324c858ced0be58a649b43ce6bd3c965512": {
+      "fileName": "IMG_2183.JPG",
+      "relativePath": "IMG_2183.JPG",
+      "ingestedAt": "2026-12-13T02:58:00+06:00",
+      "cardIds": [
+        "nwpgcl-2024-q5",
+        "cb-ap-2024-q1",
+        "cb-ap-2024-q2",
+        "cb-ap-2024-q3"
+      ],
+      "status": "ingested"
+    },
+    "8b58757f83fe6490572080c04935d24f72fa954889d4b113e6c73d418ddd7da2": {
+      "fileName": "IMG_2184.JPG",
+      "relativePath": "IMG_2184.JPG",
+      "ingestedAt": "2026-12-13T02:58:00+06:00",
+      "cardIds": [
+        "cb-ap-2024-q3",
+        "cb-ap-2024-q4",
+        "cb-ap-2024-q5",
+        "cb-ap-2024-q6",
+        "cb-ap-2024-q7"
+      ],
+      "status": "ingested"
+    },
+    "676e33142d2c194e3324ed147719e1ae962232fac9220c0eec4b6334f870af94": {
+      "fileName": "IMG_2185.JPG",
+      "relativePath": "IMG_2185.JPG",
+      "ingestedAt": "2026-12-13T02:58:00+06:00",
+      "cardIds": [
+        "cb-ap-2024-q7",
+        "cb-ap-2024-q8",
+        "cb-ap-2024-q9",
+        "cb-ap-2024-q10",
+        "cb-ame-2024-q1"
+      ],
+      "status": "ingested"
+    },
+    "c0678fb395772274bf6fba16e2cf74e9358306cd96cc1023c0ac4065f5b73586": {
+      "fileName": "IMG_2186.JPG",
+      "relativePath": "IMG_2186.JPG",
+      "ingestedAt": "2026-12-13T02:58:00+06:00",
+      "cardIds": [
+        "cb-ame-2024-q1",
+        "cb-ame-2024-q2",
+        "cb-ame-2024-q3"
+      ],
+      "status": "ingested"
+    },
+    "172ba7185249a575ae3c278d8017ca1daf14ae8c93ebf67a30c211bafcf9326d": {
+      "fileName": "IMG_2187.JPG",
+      "relativePath": "IMG_2187.JPG",
+      "ingestedAt": "2026-12-13T02:58:00+06:00",
+      "cardIds": [
+        "cb-ame-2024-q3",
+        "cb-ame-2024-q4"
+      ],
+      "status": "ingested"
+    },
+    "1593fd5345c623c28f3df8ab27926ec3987487ac4c0bdcdbfafde019ca880f60": {
+      "fileName": "IMG_2188.JPG",
+      "relativePath": "IMG_2188.JPG",
+      "ingestedAt": "2026-12-13T02:58:00+06:00",
+      "cardIds": [
+        "cb-ame-2024-q4",
+        "cb-ame-2024-q5",
+        "cb-ame-2024-q6"
+      ],
+      "status": "ingested"
+    },
+    "1d819694f3bf12da904cd151184f424a7bae0fe792a6084799c94064c0445bac": {
+      "fileName": "IMG_2189.JPG",
+      "relativePath": "IMG_2189.JPG",
+      "ingestedAt": "2026-12-13T02:58:00+06:00",
+      "cardIds": [
+        "cb-ame-2024-q6",
+        "cb-ame-2024-q7",
+        "cb-ame-2024-q8"
+      ],
+      "status": "ingested"
+    },
+    "0bd59d2f1b68ef82281e22a85d6dd702e5d44cfeaca8a0824662c3e72a08c232": {
+      "fileName": "IMG_2190.JPG",
+      "relativePath": "IMG_2190.JPG",
+      "ingestedAt": "2026-12-13T02:58:00+06:00",
+      "cardIds": [
+        "cb-ame-2024-q9",
+        "cb-ame-2024-q10"
+      ],
+      "status": "ingested"
+    }
+  }
 }
