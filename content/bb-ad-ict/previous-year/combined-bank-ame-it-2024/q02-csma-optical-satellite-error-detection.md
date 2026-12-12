@@ -15,12 +15,10 @@ examYear: 2024
 examDate: "2024-02-24"
 examAuthority: BIBM
 questionOrder: 2
-sourcePage: Compact IT p.300-301
-hasErrata: true
-errataNote: "On p.300, the book's CSMA/CD vs. CSMA/CA table erroneously claims CSMA/CD 'can only detect error' and CSMA/CA 'can detect error and also solve the error.' Both are Layer-2 collision-handling MAC protocols (CD detects collisions after they start; CA avoids collisions before transmitting via backoff/RTS-CTS/ACK) -- neither is a bit-error correction scheme."
+hasErrata: false
 inMistakeVault: true
-memoryHook: "CSMA/CD = Wired 802.3 collision DETECTION + jam + backoff; CSMA/CA = Wireless 802.11 collision AVOIDANCE + RTS/CTS + ACK; CRC catches burst errors far better than parity or checksum."
-version: 1
+memoryHook: "CSMA/CD = Wired 802.3 collision DETECTION + jam + backoff; CSMA/CA = Wireless 802.11 collision AVOIDANCE + RTS/CTS + ACK; CRC beats parity and checksum on burst bit errors."
+version: 2
 tags:
   - networking
   - csma
@@ -31,33 +29,50 @@ tags:
   - written
 ---
 
+## Problem Statement
+
+Differentiate the following networking concepts in crisp tabular form:
+- **(A)** CSMA/CD vs. CSMA/CA
+- **(B)** Optical Fiber Communication vs. Satellite Communication
+- **(C)** Parity Bit Check vs. CRC vs. Checksum
+
+## Plain-English Intuition
+
+- **CSMA/CD vs. CSMA/CA:** Imagine two people talking in a room. Over a wire (**CSMA/CD**), you can hear if someone talks over you mid-sentence, so you stop immediately and wait a random moment before retrying. Over Wi-Fi (**CSMA/CA**), your own loud radio drowns out incoming signals while you transmit, so you cannot hear collisions mid-sentence -- instead, you wait politely beforehand and optionally reserve the floor (`RTS/CTS`) plus require a `"got it"` receipt (`ACK`).
+- **Optical vs. Satellite:** Fiber shoots pulses of light down a shielded glass highway (massive speed, tiny delay, fixed route); satellites beam radio waves to orbit and back (covers oceans/mountains and moving vehicles, at the cost of high round-trip delay).
+- **Parity vs. Checksum vs. CRC:** All three add extra check bits so the receiver spots corrupted data -- Parity counts 1s (weakest), Checksum adds chunks together (medium, fast in software), and CRC runs binary polynomial division (strongest against burst noise).
+
 ## Part A: CSMA/CD vs. CSMA/CA
 
 | Feature | CSMA/CD (Collision Detection) | CSMA/CA (Collision Avoidance) |
 |---|---|---|
-| **Full name** | Carrier Sense Multiple Access with Collision Detection | Carrier Sense Multiple Access with Collision Avoidance |
+| **Full Name** | Carrier Sense Multiple Access with Collision Detection | Carrier Sense Multiple Access with Collision Avoidance |
 | **IEEE Standard & Medium** | **IEEE 802.3** (Wired Ethernet) | **IEEE 802.11** (Wireless LAN / Wi-Fi) |
-| **Collision handling** | Transmits if idle; **detects** voltage spike if collision occurs, aborts with jam signal, and backs off | **Avoids** collisions proactively using Interframe Space (IFS), random contention window, optional **RTS/CTS**, and mandatory **ACK** |
-| **Why it is needed** | Wired transceivers can listen while transmitting | Wireless radios are half-duplex and suffer from the hidden-node problem |
-| **Efficiency under light load** | Higher (no extra RTS/CTS/ACK overhead) | Slightly lower due to control-frame overhead |
+| **Collision Handling** | Transmits if idle; **detects** collision mid-frame, sends a jam signal, and runs Binary Exponential Backoff | **Avoids** collisions proactively via Interframe Space (IFS), random backoff timer, optional **RTS/CTS**, and mandatory **ACK** |
+| **Why It Exists** | Wired NICs can listen while transmitting | Wireless radios cannot reliably hear while transmitting and face the hidden-node problem |
+| **Protocol Overhead** | Lower under light load (no RTS/CTS/ACK per frame) | Higher control-frame overhead |
 
-## Part B: Optical Fiber vs. Satellite Communication
+## Part B: Satellite vs. Optical Fiber Communication
 
 | Feature | Satellite Communication | Optical Fiber Communication |
 |---|---|---|
-| **Transmission medium** | Radio / microwave electromagnetic waves through free space / air | Guided light pulses through glass/plastic fiber core (total internal reflection) |
-| **Propagation delay** | High (GEO round-trip ~500 ms) | Very low (deterministic terrestrial path) |
-| **Bandwidth & immunity** | Shared RF spectrum; vulnerable to rain fade & interference | Ultra-high bandwidth (Tbps); immune to electromagnetic interference (EMI) |
-| **Mobility & coverage** | Supports mobile receivers and wide remote/mountainous broadcast coverage | Fixed point-to-point terrestrial infrastructure |
-| **Installation cost** | Very high upfront launch/ground-station cost | Lower per-bit cost for high-density links; right-of-way trenching required |
-| **Typical applications** | DTH TV, GPS, maritime/aviation links, disaster backup | Internet backbone, FTTH, data center interconnects, Gigabit LANs |
+| **Transmission Medium** | Radio / microwave electromagnetic waves through free space | Guided light pulses inside glass/plastic core (total internal reflection) |
+| **Propagation Delay** | High (GEO round-trip ~500 ms) | Very low (direct terrestrial path) |
+| **Bandwidth & Noise Immunity** | Shared RF spectrum; affected by weather/rain fade & interference | Massive bandwidth (Tbps); completely immune to electromagnetic interference (EMI) |
+| **Mobility & Reach** | Supports mobile receivers and wide remote/broadcast coverage | Fixed point-to-point terrestrial links |
+| **Cost Profile** | High launch & ground-station cost; economical for wide broadcast | Lower per-bit cost on high-traffic routes; requires trenching/cabling |
+| **Typical Uses** | DTH TV, GPS, maritime/aviation links, disaster backup | Internet backbone, FTTH, data center interconnects, Gigabit LANs |
 
-## Part C: Parity Bit Check vs. CRC vs. Checksum
+## Part C: Parity Bit Check vs. Checksum vs. CRC
 
 | Feature | Parity Bit Check | Checksum | CRC (Cyclic Redundancy Check) |
 |---|---|---|---|
-| **Mechanism** | Appends 1 bit so total `1`s are even or odd | Sums fixed-width data words (1's complement) and appends inverted sum | Treats data as a polynomial and appends remainder of modulo-2 division by generator $G(x)$ |
+| **How It Works** | Adds 1 bit to make total `1`s even or odd | Sums fixed-width words (1's complement) and complements result | Divides data polynomial by generator $G(x)$ in mod-2 arithmetic and appends remainder |
 | **Overhead** | 1 bit per byte/word | 16 or 32 bits per header/segment | 16 or 32 bits (e.g., CRC-32 FCS) |
-| **Error detection power** | Detects only **odd** numbers of bit flips (misses any 2-bit flip) | Detects single-bit errors and many multi-bit errors; misses canceling word errors | Very strong: catches all single-bit, double-bit, odd-bit, and burst errors up to degree of $G(x)$ |
-| **Compute speed** | Trivial | Very fast in software | Very fast in hardware shift registers (XOR gates) |
-| **Typical layer/usage** | UART serial links, simple RAM | IPv4 header, TCP, UDP | Ethernet (802.3 FCS), Wi-Fi, HDLC, storage drives |
+| **Error Detection Power** | Catches **odd** numbers of bit flips only (misses any 2-bit flip) | Catches single-bit & many multi-bit errors; misses canceling errors | Strongest: catches all single-bit, double-bit, odd-bit, and burst errors up to degree of $G(x)$ |
+| **Where Used** | UART serial links, simple memory | IPv4 header, TCP, UDP | Ethernet (802.3 FCS), Wi-Fi, HDLC, storage drives |
+
+## Exam Tips & Common Traps
+
+1. **Collision vs. Bit-Error Trap:** Never describe CSMA/CD or CSMA/CA as "error-correction protocols." Both handle **shared-medium collisions** at the MAC sublayer; bit-error detection is done separately by CRC/FCS.
+2. **Always Pair Standard Numbers:** Writing `IEEE 802.3 (Wired)` vs. `IEEE 802.11 (Wireless)` immediately signals precision to technical examiners.

@@ -163,10 +163,16 @@ function main() {
       }
     }
 
-    // Guard 3: hasErrata requires non-empty errataNote
-    if (data.hasErrata && !data.errataNote) {
+    // Guard 3: Disallow book-critique callout blocks and textbook brand references
+    if (/Book Errata Breakdown|Book Discrepancy Note/i.test(parsed.content)) {
       errors.push(
-        `${relativePath}: hasErrata is true but errataNote is missing or empty`
+        `${relativePath}: body contains forbidden book-critique callout ("Book Errata Breakdown" / "Book Discrepancy Note")`
+      );
+    }
+
+    if (/Compact IT/i.test(raw)) {
+      errors.push(
+        `${relativePath}: contains forbidden book reference ("Compact IT")`
       );
     }
   }

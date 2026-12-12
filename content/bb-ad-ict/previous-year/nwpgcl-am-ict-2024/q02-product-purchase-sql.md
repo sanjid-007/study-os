@@ -15,12 +15,10 @@ examYear: 2024
 examDate: "2024-01-12"
 examAuthority: BUET
 questionOrder: 2
-sourcePage: Compact IT p.291-292
-hasErrata: true
-errataNote: "Major SQL & schema errata on pp.291-292: The printed schema defines Purchase(buyer, seller, stock) with NO product FK and NO price column, yet the book's SQL joins Product.pname = Purchase.seller (equating a product name to a person's name) and aggregates SUM(Purchase.price) on a non-existent column. Below we note the omitted schema attributes and provide valid SQL."
+hasErrata: false
 inMistakeVault: true
-memoryHook: "Never join mismatched domains (Product.pname != Purchase.seller); link Purchase to Product via a product FK (pname), deduplicate with EXISTS or DISTINCT, and GROUP BY every non-aggregated SELECT column."
-version: 2
+memoryHook: "Always join matching foreign-key domains (Purchase.pname = Product.pname), use EXISTS or DISTINCT to avoid duplicate buyer names, and GROUP BY every non-aggregated SELECT column."
+version: 3
 tags:
   - sql
   - dbms
@@ -30,21 +28,26 @@ tags:
   - written
 ---
 
-## Printed vs. Corrected Relational Schema
+## Problem Statement
 
-The book on p. 291 prints:
-- `Product(pname, price, category, maker)` -- `maker` references `Company(cname)`
-- `Purchase(buyer, seller, stock)` -- `buyer` and `seller` reference `Person(per_name)`
-- `Company(cname, country)`
-- `Person(per_name, address, phone)`
-
-> **Schema & SQL Errata Note (pp. 291-292):** As printed, `Purchase(buyer, seller, stock)` has **no product reference** (`pname`) and **no `price` column**. The book's solution on pp. 291-292 attempts `WHERE Product.pname = Purchase.seller` (joining a product name to a person's name!) and `SUM(Purchase.price)` (a column that does not exist in `Purchase`). To make both queries relationally valid, `Purchase` must include `pname` (FK -> `Product.pname`) -- and either `sales_price` or quantity `stock` multiplied by `Product.price`.
-
-### Corrected Working Schema
+Consider a retail database with four entities:
 - `Company(cname, country)` -- PK: `cname`
 - `Product(pname, price, category, maker)` -- PK: `pname`; FK: `maker -> Company.cname`
 - `Person(per_name, address, phone)` -- PK: `per_name`
 - `Purchase(buyer, seller, pname, stock, sales_price)` -- FK: `buyer -> Person.per_name`, `seller -> Person.per_name`, `pname -> Product.pname`
+
+1. Draw the **Entity-Relationship (ER) Diagram** linking the four tables.
+2. **(a)** Write an SQL query to select the names of persons who bought an `'American'`-category product.
+3. **(b)** Write an SQL query to find the sum of product prices and total sales grouped by each manufacturer's `country`.
+
+## Plain-English Intuition
+
+Trace the foreign keys like a chain of bridges:
+- `Company` makes many `Product`s (`Company.cname -> Product.maker`).
+- `Person` participates in `Purchase` transactions as either a `buyer` or a `seller` (`Person.per_name -> Purchase.buyer / seller`).
+- Each `Purchase` refers to a `Product` (`Product.pname -> Purchase.pname`).
+
+To answer a multi-table question, simply walk across those exact bridges without ever connecting unrelated columns (like matching a product's name to a person's name).
 
 ## Entity-Relationship Diagram (ASCII)
 
@@ -72,9 +75,11 @@ The book on p. 291 prints:
                                                 +--------------------+
 ```
 
-## Part (a): Select Person Names Who Bought American-Category Products
+## Step-by-Step Verified SQL Solutions
 
-### Option 1: Correlated `EXISTS` (No Duplicate Rows by Construction)
+### Part (a): Persons Who Bought American-Category Products
+
+**Approach 1 -- Correlated `EXISTS` (cleanest, zero duplicates by construction):**
 
 ```sql
 SELECT p.per_name
@@ -88,7 +93,7 @@ WHERE EXISTS (
 );
 ```
 
-### Option 2: Explicit `INNER JOIN` with `DISTINCT`
+**Approach 2 -- Explicit `INNER JOIN` with `DISTINCT`:**
 
 ```sql
 SELECT DISTINCT p.per_name
@@ -98,9 +103,9 @@ JOIN Product AS pr ON pu.pname = pr.pname
 WHERE pr.category = 'American';
 ```
 
-## Part (b): Sum of All Product Prices & Total Sales by Country of Origin
+### Part (b): Total Product Price & Total Sales Grouped by Company Country
 
-### Variant 1: If `Purchase` Stores `sales_price` (Per Transaction)
+If `Purchase` records a transaction `sales_price`:
 
 ```sql
 SELECT
@@ -114,22 +119,10 @@ GROUP BY c.country
 ORDER BY c.country ASC;
 ```
 
-### Variant 2: Using Only `Product.price` and `Purchase.stock` (Quantity Sold)
+*(If `Purchase` stores only unit quantity `stock` instead of `sales_price`, replace `SUM(pu.sales_price)` with `SUM(pr.price * pu.stock)`.)*
 
-```sql
-SELECT
-    c.country,
-    SUM(pr.price) AS total_product_price,
-    SUM(pr.price * pu.stock) AS total_sales_price
-FROM Product AS pr
-JOIN Company AS c ON pr.maker = c.cname
-JOIN Purchase AS pu ON pr.pname = pu.pname
-GROUP BY c.country
-ORDER BY c.country ASC;
-```
+## Exam Tips & Common Traps
 
-## Exam Checklist
-
-1. **Foreign-Key Domain Check:** Always verify join columns share the same domain (`Purchase.pname = Product.pname`, never `Purchase.seller = Product.pname`).
-2. **Avoid Double-Counting Catalog Price:** If a product has multiple `Purchase` rows, joining `Product` to `Purchase` repeats `pr.price`; in production SQL, aggregate catalog prices in a separate subquery before joining sales totals.
-3. **`GROUP BY` Rule:** Every non-aggregated column in `SELECT` (`c.country`) must appear in `GROUP BY`.
+1. **Foreign-Key Domain Check:** Before writing `ON A.col = B.col`, confirm both columns store the same kind of thing (e.g., `Purchase.pname = Product.pname`, never `Purchase.seller = Product.pname`).
+2. **Duplicate Buyer Trap in Part (a):** If one customer bought 4 American-category items, a plain `JOIN` returns their name 4 times unless you add `DISTINCT` or use `EXISTS`.
+3. **`GROUP BY` Completeness:** Every non-aggregated column in `SELECT` (`c.country`) must appear in `GROUP BY`.

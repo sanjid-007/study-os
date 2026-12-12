@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { AlertTriangle, ArrowLeft, ArrowRight } from "lucide-react";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import { getExamPaperBySlug, getExamPapers } from "@/lib/content";
 
 interface ExamPaperPageProps {
@@ -73,12 +73,6 @@ export default async function ExamPaperPage({ params }: ExamPaperPageProps) {
               DATE: {summary.examDate}
             </span>
           ) : null}
-          {summary.errataCount > 0 ? (
-            <span className="inline-flex items-center gap-1 rounded-sm bg-[var(--errata)] px-2 py-0.5 font-mono text-[11px] leading-[14px] font-medium tracking-[0.08em] text-[var(--errata-fg)] uppercase tabular-nums">
-              <AlertTriangle className="h-3 w-3 shrink-0" aria-hidden="true" />
-              <span>{summary.errataCount} BOOK ERRATA</span>
-            </span>
-          ) : null}
         </div>
 
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
@@ -128,12 +122,6 @@ export default async function ExamPaperPage({ params }: ExamPaperPageProps) {
               </th>
               <th
                 scope="col"
-                className="px-4 py-2.5 font-mono text-[11px] leading-[14px] font-medium tracking-[0.08em] whitespace-nowrap text-[var(--ink-muted)] uppercase"
-              >
-                SOURCE
-              </th>
-              <th
-                scope="col"
                 className="px-4 py-2.5 text-right font-mono text-[11px] leading-[14px] font-medium tracking-[0.08em] whitespace-nowrap text-[var(--ink-muted)] uppercase"
               >
                 STATUS
@@ -172,19 +160,10 @@ export default async function ExamPaperPage({ params }: ExamPaperPageProps) {
                       {item.itemType}
                     </span>
                   </td>
-                  <td className="px-4 py-4 align-top whitespace-nowrap">
-                    <span className="font-mono text-[11px] leading-[14px] tracking-[0.06em] text-[var(--ink-muted)] tabular-nums">
-                      {item.sourcePage ?? "--"}
-                    </span>
-                  </td>
                   <td className="px-4 py-4 text-right align-top whitespace-nowrap">
-                    {item.hasErrata ? (
-                      <span className="inline-flex items-center gap-1 rounded-sm bg-[var(--errata)] px-2 py-0.5 font-mono text-[11px] leading-[14px] font-medium tracking-[0.08em] text-[var(--errata-fg)] uppercase">
-                        <AlertTriangle
-                          className="h-3 w-3 shrink-0"
-                          aria-hidden="true"
-                        />
-                        <span>BOOK ERRATA</span>
+                    {item.inMistakeVault ? (
+                      <span className="inline-flex items-center rounded-sm border border-[var(--hairline-strong)] bg-[var(--surface-elevated)] px-2 py-0.5 font-mono text-[11px] leading-[14px] font-medium tracking-[0.08em] text-[var(--ink)] uppercase">
+                        VAULT
                       </span>
                     ) : (
                       <span className="font-mono text-[11px] leading-[14px] font-medium tracking-[0.08em] text-[var(--ink-muted)] uppercase">

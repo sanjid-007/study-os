@@ -15,7 +15,6 @@ examYear: 2024
 examDate: "2024-02-24"
 examAuthority: BIBM
 questionOrder: 10
-sourcePage: Compact IT p.309
 hasErrata: false
 inMistakeVault: false
 memoryHook: "Place the e-banking web server inside a DMZ behind 7 core controls: NGFW/Firewall, TLS 1.3, WAF (SQLi/XSS/CSRF), IDS/IPS, SIEM, MFA, and strict Network ACLs + OS hardening."

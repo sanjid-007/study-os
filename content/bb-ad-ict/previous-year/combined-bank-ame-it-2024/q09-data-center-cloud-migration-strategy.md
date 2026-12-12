@@ -15,7 +15,6 @@ examYear: 2024
 examDate: "2024-02-24"
 examAuthority: BIBM
 questionOrder: 9
-sourcePage: Compact IT p.308-309
 hasErrata: false
 inMistakeVault: false
 memoryHook: "Follow the 7-phase enterprise cloud migration sequence: Assess & 6R Triage -> Provider & Hybrid Model -> Landing Zone & Security -> Pilot & Wave Migration -> Compliance Audit -> Staff Training -> FinOps & DR Operations."

@@ -15,7 +15,6 @@ examYear: 2024
 examDate: "2024-01-12"
 examAuthority: BUET
 questionOrder: 3
-sourcePage: Compact IT p.292
 hasErrata: false
 inMistakeVault: false
 memoryHook: "Block size is 256 minus the interesting mask octet (256 - 240 = 16); snap 50 down to the nearest multiple of 16 (48) for Network, next multiple minus 1 (63) for Broadcast."

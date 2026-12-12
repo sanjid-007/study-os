@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ChevronRight, Menu, Search, X } from "lucide-react";
@@ -11,6 +11,7 @@ import type {
 } from "@/lib/schema";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { CommandPalette } from "@/components/CommandPalette";
+import { SidebarTree, type NavTreeNode } from "@/components/SidebarTree";
 
 interface AppShellProps {
   tracks: TrackSummary[];
@@ -81,23 +82,91 @@ function resolveBreadcrumbs(
   return crumbs;
 }
 
+function buildNavTree(
+  papers: ExamPaperSummary[],
+  tracks: TrackSummary[]
+): NavTreeNode[] {
+  const yearGroups = new Map<number, ExamPaperSummary[]>();
+  for (const paper of papers) {
+    const group = yearGroups.get(paper.examYear);
+    if (group) {
+      group.push(paper);
+    } else {
+      yearGroups.set(paper.examYear, [paper]);
+    }
+  }
+
+  const sortedYears = Array.from(yearGroups.keys()).sort((a, b) => b - a);
+  const yearBranchNodes: NavTreeNode[] = sortedYears.map((year) => {
+    const yearPapers = yearGroups.get(year) ?? [];
+    return {
+      id: `nav-exams-year-${year}`,
+      label: String(year),
+      count: yearPapers.length,
+      children: yearPapers.map((paper) => ({
+        id: `nav-exam-${paper.examSlug}`,
+        label: `${paper.examInstitute} \u2014 ${paper.examPost}`,
+        href: `/exams/${paper.examSlug}`,
+        count: paper.questionCount,
+      })),
+    };
+  });
+
+  const totalSubjects = tracks.reduce(
+    (sum, track) => sum + track.subjects.length,
+    0
+  );
+
+  const trackBranchNodes: NavTreeNode[] = tracks.map((track) => ({
+    id: `nav-track-${track.slug}`,
+    label: track.label,
+    count: track.totalCount,
+    children: track.subjects.map((subject) => ({
+      id: `nav-subject-${track.slug}-${subject.slug}`,
+      label: subject.label,
+      href: `/${track.slug}/${subject.slug}`,
+      count: subject.count,
+    })),
+  }));
+
+  return [
+    {
+      id: "nav-exams",
+      label: "Previous Year Papers",
+      count: papers.length,
+      children: [
+        {
+          id: "nav-exams-all",
+          label: "All Papers Directory",
+          href: "/exams",
+          count: papers.length,
+        },
+        ...yearBranchNodes,
+      ],
+    },
+    {
+      id: "nav-subjects",
+      label: "Study by Subject",
+      count: totalSubjects,
+      children: trackBranchNodes,
+    },
+  ];
+}
+
 function SidebarContent({
-  tracks,
+  navNodes,
   pathname,
   totalCards,
-  paperCount,
   flaggedCount,
   onNavigate,
 }: {
-  tracks: TrackSummary[];
+  navNodes: NavTreeNode[];
   pathname: string;
   totalCards: number;
-  paperCount: number;
   flaggedCount: number;
   onNavigate?: () => void;
 }) {
   const isHome = pathname === "/";
-  const isExams = pathname === "/exams" || pathname.startsWith("/exams/");
   const isVault = pathname === "/mistake-vault";
 
   return (
@@ -119,14 +188,15 @@ function SidebarContent({
 
         {/* Navigation */}
         <nav
-          aria-label="Study tracks navigation"
-          className="flex flex-col gap-6 p-4"
+          aria-label="Study navigation"
+          className="flex flex-col gap-4 p-4"
         >
-          <div>
+          {/* Primary Single-Click Links */}
+          <div className="flex flex-col gap-1">
             <Link
               href="/"
               onClick={onNavigate}
-              className={`flex items-center justify-between rounded-sm border px-3 py-2 text-[13px] leading-[18px] font-medium tracking-[0.01em] transition-colors duration-100 ease-out ${
+              className={`flex items-center justify-between rounded-sm border px-2.5 py-2 text-[13px] leading-[18px] font-medium tracking-[0.01em] transition-colors duration-100 ease-out ${
                 isHome
                   ? "border-[var(--hairline-strong)] bg-[var(--surface-elevated)] text-[var(--ink)]"
                   : "border-transparent text-[var(--ink-muted)] hover:border-[var(--hairline)] hover:bg-[var(--surface-elevated)] hover:text-[var(--ink)]"
@@ -137,110 +207,40 @@ function SidebarContent({
                 {String(totalCards).padStart(2, "0")}
               </span>
             </Link>
-          </div>
 
-          {/* Archive / Views Group */}
-          <div className="flex flex-col gap-1.5 border-t border-[var(--hairline)] pt-4">
-            <span className="px-3 font-mono text-[11px] leading-[14px] font-medium tracking-[0.08em] text-[var(--ink-muted)] uppercase">
-              ARCHIVE
-            </span>
-            <ul className="mt-1 flex flex-col gap-1">
-              <li>
-                <Link
-                  href="/exams"
-                  onClick={onNavigate}
-                  className={`flex items-center justify-between rounded-sm border px-3 py-2 text-[13px] leading-[18px] transition-colors duration-100 ease-out ${
-                    isExams
-                      ? "border-[var(--hairline-strong)] bg-[var(--surface-elevated)] font-medium text-[var(--ink)]"
-                      : "border-transparent font-normal text-[var(--ink-muted)] hover:border-[var(--hairline)] hover:bg-[var(--surface-elevated)] hover:text-[var(--ink)]"
-                  }`}
-                >
-                  <span className="truncate">Previous Year Papers</span>
-                  <span
-                    className={`ml-2 shrink-0 font-mono text-[11px] leading-[14px] tracking-[0.06em] tabular-nums ${
-                      isExams
-                        ? "text-[var(--ink)]"
-                        : "text-[var(--ink-subtle)]"
-                    }`}
-                  >
-                    {String(paperCount).padStart(2, "0")}
-                  </span>
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/mistake-vault"
-                  onClick={onNavigate}
-                  className={`flex items-center justify-between rounded-sm border px-3 py-2 text-[13px] leading-[18px] transition-colors duration-100 ease-out ${
-                    isVault
-                      ? "border-[var(--hairline-strong)] bg-[var(--surface-elevated)] font-medium text-[var(--ink)]"
-                      : "border-transparent font-normal text-[var(--ink-muted)] hover:border-[var(--hairline)] hover:bg-[var(--surface-elevated)] hover:text-[var(--ink)]"
-                  }`}
-                >
-                  <span className="truncate">Mistake Vault</span>
-                  <span
-                    className={`ml-2 shrink-0 font-mono text-[11px] leading-[14px] tracking-[0.06em] tabular-nums ${
-                      isVault
-                        ? "text-[var(--ink)]"
-                        : "text-[var(--ink-subtle)]"
-                    }`}
-                  >
-                    {String(flaggedCount).padStart(2, "0")}
-                  </span>
-                </Link>
-              </li>
-            </ul>
-          </div>
-
-          {/* Dynamic Tracks & Subjects */}
-          {tracks.map((track, trackIndex) => (
-            <div
-              key={track.slug}
-              className="flex flex-col gap-1.5 border-t border-[var(--hairline)] pt-4"
+            <Link
+              href="/mistake-vault"
+              onClick={onNavigate}
+              className={`flex items-center justify-between rounded-sm border px-2.5 py-2 text-[13px] leading-[18px] font-medium tracking-[0.01em] transition-colors duration-100 ease-out ${
+                isVault
+                  ? "border-[var(--hairline-strong)] bg-[var(--surface-elevated)] text-[var(--ink)]"
+                  : "border-transparent text-[var(--ink-muted)] hover:border-[var(--hairline)] hover:bg-[var(--surface-elevated)] hover:text-[var(--ink)]"
+              }`}
             >
-              <div className="flex items-center justify-between px-3">
-                <span className="truncate font-mono text-[11px] leading-[14px] font-medium tracking-[0.08em] text-[var(--ink-muted)] uppercase">
-                  {track.label}
-                </span>
-                <span className="ml-2 shrink-0 font-mono text-[11px] leading-[14px] tracking-[0.08em] text-[var(--ink-subtle)] tabular-nums">
-                  {String(trackIndex + 1).padStart(2, "0")}
-                </span>
-              </div>
+              <span>Mistake Vault</span>
+              <span
+                className={`font-mono text-[11px] tracking-[0.08em] tabular-nums ${
+                  isVault
+                    ? "text-[var(--ink)]"
+                    : "text-[var(--ink-subtle)]"
+                }`}
+              >
+                {String(flaggedCount).padStart(2, "0")}
+              </span>
+            </Link>
+          </div>
 
-              <ul className="mt-1 flex flex-col gap-1">
-                {track.subjects.map((subject) => {
-                  const href = `/${track.slug}/${subject.slug}`;
-                  const isActive =
-                    pathname === href || pathname.startsWith(`${href}/`);
-
-                  return (
-                    <li key={subject.slug}>
-                      <Link
-                        href={href}
-                        onClick={onNavigate}
-                        className={`flex items-center justify-between rounded-sm border px-3 py-2 text-[13px] leading-[18px] transition-colors duration-100 ease-out ${
-                          isActive
-                            ? "border-[var(--hairline-strong)] bg-[var(--surface-elevated)] font-medium text-[var(--ink)]"
-                            : "border-transparent font-normal text-[var(--ink-muted)] hover:border-[var(--hairline)] hover:bg-[var(--surface-elevated)] hover:text-[var(--ink)]"
-                        }`}
-                      >
-                        <span className="truncate">{subject.label}</span>
-                        <span
-                          className={`ml-2 shrink-0 font-mono text-[11px] leading-[14px] tracking-[0.06em] tabular-nums ${
-                            isActive
-                              ? "text-[var(--ink)]"
-                              : "text-[var(--ink-subtle)]"
-                          }`}
-                        >
-                          {String(subject.count).padStart(2, "0")}
-                        </span>
-                      </Link>
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
-          ))}
+          {/* Recursive Collapsible Dropdown Tree */}
+          <div className="border-t border-[var(--hairline)] pt-4">
+            <span className="mb-2 block px-2.5 font-mono text-[11px] leading-[14px] font-medium tracking-[0.08em] text-[var(--ink-muted)] uppercase">
+              LIBRARY
+            </span>
+            <SidebarTree
+              nodes={navNodes}
+              pathname={pathname}
+              onNavigate={onNavigate}
+            />
+          </div>
         </nav>
       </div>
 
@@ -295,6 +295,10 @@ export function AppShell({
     };
   }, []);
 
+  const navNodes = useMemo(
+    () => buildNavTree(papers, tracks),
+    [papers, tracks]
+  );
   const breadcrumbs = resolveBreadcrumbs(pathname, tracks, papers);
   const totalCards = tracks.reduce((sum, track) => sum + track.totalCount, 0);
 
@@ -336,10 +340,9 @@ export function AppShell({
 
         <div className="h-[calc(100vh-3.5rem)] overflow-y-auto">
           <SidebarContent
-            tracks={tracks}
+            navNodes={navNodes}
             pathname={pathname}
             totalCards={totalCards}
-            paperCount={papers.length}
             flaggedCount={flaggedCount}
             onNavigate={() => setMobileOpen(false)}
           />
@@ -351,10 +354,9 @@ export function AppShell({
         <aside className="hidden w-60 shrink-0 border-r border-[var(--hairline)] bg-[var(--surface)] lg:block">
           <div className="sticky top-0 h-screen overflow-y-auto">
             <SidebarContent
-              tracks={tracks}
+              navNodes={navNodes}
               pathname={pathname}
               totalCards={totalCards}
-              paperCount={papers.length}
               flaggedCount={flaggedCount}
             />
           </div>

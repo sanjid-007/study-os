@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { AlertTriangle } from "lucide-react";
 import { getItemsBySubject, getNavigationTree } from "@/lib/content";
 
 interface SubjectPageProps {
@@ -125,13 +124,9 @@ export default async function SubjectPage({ params }: SubjectPageProps) {
                     </span>
                   </td>
                   <td className="px-4 py-4 text-right align-top whitespace-nowrap">
-                    {item.hasErrata ? (
-                      <span className="inline-flex items-center gap-1 rounded-sm bg-[var(--errata)] px-2 py-0.5 font-mono text-[11px] leading-[14px] font-medium tracking-[0.08em] text-[var(--errata-fg)] uppercase">
-                        <AlertTriangle
-                          className="h-3 w-3 shrink-0"
-                          aria-hidden="true"
-                        />
-                        <span>BOOK ERRATA</span>
+                    {item.inMistakeVault ? (
+                      <span className="inline-flex items-center rounded-sm border border-[var(--hairline-strong)] bg-[var(--surface-elevated)] px-2 py-0.5 font-mono text-[11px] leading-[14px] font-medium tracking-[0.08em] text-[var(--ink)] uppercase">
+                        VAULT
                       </span>
                     ) : (
                       <span className="font-mono text-[11px] leading-[14px] font-medium tracking-[0.08em] text-[var(--ink-muted)] uppercase">

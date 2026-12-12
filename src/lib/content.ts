@@ -244,7 +244,7 @@ export const getSearchIndex = cache((): SearchIndexItem[] => {
 
 export const getFlaggedItems = cache((): FlaggedCardSummary[] => {
   return getAllItems()
-    .filter((item) => item.hasErrata || item.inMistakeVault)
+    .filter((item) => item.inMistakeVault)
     .map((item) => ({
       id: item.id,
       title: item.title,

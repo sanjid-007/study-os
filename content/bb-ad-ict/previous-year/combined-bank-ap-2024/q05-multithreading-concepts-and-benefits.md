@@ -15,7 +15,6 @@ examYear: 2024
 examDate: "2024-02-09"
 examAuthority: BIBM
 questionOrder: 5
-sourcePage: Compact IT p.296
 hasErrata: false
 inMistakeVault: false
 memoryHook: "Threads are lightweight execution paths sharing one process's heap and code while keeping private stacks and registers -- giving cheap context switches, responsiveness, and multi-core parallelism."
@@ -28,6 +27,10 @@ tags:
   - bibm
   - written
 ---
+
+## Problem Statement
+
+What is **Multithreading** programming? Explain **why multithreading is used** in modern software systems.
 
 ## What Is Multithreading?
 

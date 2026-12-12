@@ -15,7 +15,6 @@ examYear: 2024
 examDate: "2024-02-09"
 examAuthority: BIBM
 questionOrder: 9
-sourcePage: Compact IT p.299
 hasErrata: false
 inMistakeVault: false
 memoryHook: "Structure any real-life project exam answer in 4 crisp blocks: Project Scope & Stack -> 3 Concrete Engineering Bottlenecks -> Measurable Fixes -> Quantified Outcome."

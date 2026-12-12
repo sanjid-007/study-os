@@ -15,7 +15,6 @@ examYear: 2024
 examDate: "2024-02-09"
 examAuthority: BIBM
 questionOrder: 7
-sourcePage: Compact IT p.297-298
 hasErrata: false
 inMistakeVault: false
 memoryHook: "Stack = LIFO with 1 pointer (Top) for Call Stack & Expression Parsing/DFS; Queue = FIFO with 2 pointers (Front, Rear) for BFS & OS Task Scheduling."
@@ -28,6 +27,10 @@ tags:
   - bibm
   - written
 ---
+
+## Problem Statement
+
+Differentiate between a **Stack** and a **Queue** in tabular form. Describe **two practical problems** solved by Stacks and **two practical problems** solved by Queues.
 
 ## Stack vs. Queue Comparison Table
 

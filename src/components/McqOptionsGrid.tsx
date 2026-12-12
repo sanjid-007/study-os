@@ -1,12 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 
 interface McqOptionsGridProps {
   options: string[];
   verifiedAnswer?: string;
-  bookAnswer?: string;
-  hasErrata: boolean;
 }
 
 function parseOptionLabel(
@@ -33,14 +31,12 @@ function parseOptionLabel(
 export function McqOptionsGrid({
   options,
   verifiedAnswer,
-  bookAnswer,
-  hasErrata,
 }: McqOptionsGridProps) {
-  const [selfTest, setSelfTest] = useState(false);
+  const [selfTest, setSelfTest] = useState(true);
   const [selectedOption, setSelectedOption] = useState<string | null>(null);
   const [keyRevealed, setKeyRevealed] = useState(false);
 
-  const toggleSelfTest = () => {
+  const toggleMode = () => {
     setSelfTest((prev) => !prev);
     setSelectedOption(null);
     setKeyRevealed(false);
@@ -55,7 +51,7 @@ export function McqOptionsGrid({
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="font-mono text-[11px] leading-[14px] font-medium tracking-[0.08em] text-[var(--ink-muted)] uppercase">
-          ANSWER CHOICES
+          {selfTest ? "SELECT AN OPTION TO CHECK" : "ANSWER CHOICES"}
         </span>
 
         <div className="flex flex-wrap items-center gap-2">
@@ -69,23 +65,23 @@ export function McqOptionsGrid({
             <button
               type="button"
               onClick={() => setKeyRevealed(true)}
-              className="rounded-sm border border-[var(--hairline)] bg-[var(--surface)] px-2 py-1 font-mono text-[10px] leading-[14px] font-medium tracking-[0.08em] text-[var(--ink-muted)] uppercase transition-colors duration-100 ease-out hover:border-[var(--hairline-strong)] hover:bg-[var(--surface-hover)] hover:text-[var(--ink)]"
+              className="rounded-sm border border-[var(--hairline-strong)] bg-[var(--surface)] px-2 py-1 font-mono text-[10px] leading-[14px] font-medium tracking-[0.08em] text-[var(--ink)] uppercase transition-colors duration-100 ease-out hover:bg-[var(--surface-hover)]"
             >
-              REVEAL KEY
+              REVEAL ANSWER
             </button>
           ) : null}
 
           <button
             type="button"
-            onClick={toggleSelfTest}
-            aria-pressed={selfTest}
+            onClick={toggleMode}
+            aria-pressed={!selfTest}
             className={`rounded-sm border px-2 py-1 font-mono text-[10px] leading-[14px] font-medium tracking-[0.08em] uppercase transition-colors duration-100 ease-out ${
-              selfTest
+              !selfTest
                 ? "border-[var(--primary-bg)] bg-[var(--primary-bg)] text-[var(--primary-fg)]"
                 : "border-[var(--hairline)] bg-[var(--surface)] text-[var(--ink-muted)] hover:border-[var(--hairline-strong)] hover:bg-[var(--surface-hover)] hover:text-[var(--ink)]"
             }`}
           >
-            {selfTest ? "SELF-TEST: ON" : "SELF-TEST"}
+            {selfTest ? "STUDY MODE" : "SELF-TEST"}
           </button>
         </div>
       </div>
@@ -96,17 +92,11 @@ export function McqOptionsGrid({
           const isVerified =
             Boolean(verifiedAnswer) &&
             option.trim() === verifiedAnswer?.trim();
-          const isErroneousPrintKey =
-            hasErrata &&
-            Boolean(bookAnswer) &&
-            !isVerified &&
-            option.trim() === bookAnswer?.trim();
           const isSelected = selectedOption === option;
           const isCorrectPick = selfTest && isSelected && isVerified;
           const isWrongPick = selfTest && isSelected && !isVerified;
 
-          const highlightCell =
-            (showKey && isVerified) || isCorrectPick;
+          const highlightCell = (showKey && isVerified) || isCorrectPick;
 
           const cellClasses = `flex flex-col justify-between gap-4 p-5 text-left transition-colors duration-100 ease-out ${
             highlightCell
@@ -118,7 +108,7 @@ export function McqOptionsGrid({
                   : "bg-[var(--surface)]"
           }`;
 
-          let statusBadge: React.ReactNode = null;
+          let statusBadge: ReactNode = null;
           if (isCorrectPick) {
             statusBadge = (
               <span className="rounded-sm bg-[var(--primary-bg)] px-1.5 py-0.5 font-mono text-[10px] leading-[14px] font-medium tracking-[0.08em] text-[var(--primary-fg)] uppercase">
@@ -135,12 +125,6 @@ export function McqOptionsGrid({
             statusBadge = (
               <span className="rounded-sm bg-[var(--primary-bg)] px-1.5 py-0.5 font-mono text-[10px] leading-[14px] font-medium tracking-[0.08em] text-[var(--primary-fg)] uppercase">
                 VERIFIED
-              </span>
-            );
-          } else if (showKey && isErroneousPrintKey) {
-            statusBadge = (
-              <span className="font-mono text-[10px] leading-[14px] font-medium tracking-[0.08em] text-[var(--ink-subtle)] uppercase">
-                PRINT KEY
               </span>
             );
           }

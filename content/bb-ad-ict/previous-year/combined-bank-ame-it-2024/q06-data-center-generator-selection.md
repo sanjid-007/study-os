@@ -15,7 +15,6 @@ examYear: 2024
 examDate: "2024-02-24"
 examAuthority: BIBM
 questionOrder: 6
-sourcePage: Compact IT p.305-306
 hasErrata: false
 inMistakeVault: false
 memoryHook: "For mission-critical data center cooling backup, choose an automatic Diesel Standby Generator (paired with ATS + UPS/rectifier for DC loads) for instant start, high torque, and on-site fuel autonomy."

@@ -15,7 +15,6 @@ examYear: 2024
 examDate: "2024-02-09"
 examAuthority: BIBM
 questionOrder: 4
-sourcePage: Compact IT p.296
 hasErrata: false
 inMistakeVault: false
 memoryHook: "Overloading = compile-time (same class, different parameter lists); Overriding = runtime (parent-child inheritance, identical signature resolved by object type via vtable)."
@@ -28,6 +27,10 @@ tags:
   - bibm
   - written
 ---
+
+## Problem Statement
+
+What is **Polymorphism** in Object-Oriented Programming? Discuss the **different types of polymorphism** with a clear code example.
 
 ## Definition
 

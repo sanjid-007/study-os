@@ -15,7 +15,6 @@ examYear: 2024
 examDate: "2024-02-09"
 examAuthority: BIBM
 questionOrder: 2
-sourcePage: Compact IT p.295
 hasErrata: false
 inMistakeVault: false
 memoryHook: "For alternating 1/0 Floyd's triangle starting with 1 on odd rows and 0 on even rows, cell (i, j) is simply 1 when (i + j) is even and 0 when (i + j) is odd."

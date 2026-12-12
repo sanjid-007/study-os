@@ -17,6 +17,10 @@ tags:
   - written-model
 ---
 
+## Problem Statement
+
+Explain why a relational database table can have **at most one** Primary (Clustering) index, while it can have **multiple** Secondary (Non-Clustering) indexes. Compare both index types in a table and summarize in a concise written-exam model answer.
+
 ## Core Mechanism
 
 A database table's data pages can only be physically arranged on disk according to **one** sort order at a time. That physical arrangement is governed by the **Primary (Clustering) Index**. By contrast, a **Secondary (Non-Clustering) Index** lives in a separate B+Tree structure whose leaf nodes store indexed column values alongside pointers (Row IDs or primary keys) back to the actual rows.

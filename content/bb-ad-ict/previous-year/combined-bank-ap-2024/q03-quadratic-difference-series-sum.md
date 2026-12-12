@@ -15,7 +15,6 @@ examYear: 2024
 examDate: "2024-02-09"
 examAuthority: BIBM
 questionOrder: 3
-sourcePage: Compact IT p.295-296
 hasErrata: false
 inMistakeVault: false
 memoryHook: "Consecutive differences grow by +1 each step (+1, +2, +3, +4...), so update term += i on iteration i; for n = 10 terms the sum is 175."

@@ -15,7 +15,6 @@ examYear: 2024
 examDate: "2024-02-24"
 examAuthority: BIBM
 questionOrder: 3
-sourcePage: Compact IT p.301-302
 hasErrata: false
 inMistakeVault: false
 memoryHook: "TCP/IP has 4 layers (Application, Transport, Internet, Link); traditional firewalls filter L3/L4 ports and state, while NGFW adds L7 Deep Packet Inspection, integrated IPS, and TLS inspection."
@@ -29,6 +28,12 @@ tags:
   - bibm
   - written
 ---
+
+## Problem Statement
+
+1. Present a **tabular representation of the TCP/IP layers**, listing the core functions, associated protocols, and devices/software at each layer.
+2. Briefly describe the **different types of network firewalls**.
+3. Explain **Next-Generation Firewalls (NGFW)** compared to traditional firewalls.
 
 ## 1. TCP/IP 4-Layer Architecture Table
 

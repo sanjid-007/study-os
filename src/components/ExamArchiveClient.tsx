@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { AlertTriangle, ArrowRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import type { ExamPaperSummary } from "@/lib/schema";
 
 interface ExamArchiveClientProps {
@@ -178,18 +178,6 @@ export function ExamArchiveClient({ papers }: ExamArchiveClientProps) {
                     {String(paper.questionCount).padStart(2, "0")}{" "}
                     {paper.questionCount === 1 ? "QUESTION" : "QUESTIONS"}
                   </span>
-
-                  {paper.errataCount > 0 ? (
-                    <span className="inline-flex items-center gap-1 rounded-sm bg-[var(--errata)] px-2 py-0.5 font-mono text-[10px] leading-[14px] font-medium tracking-[0.08em] text-[var(--errata-fg)] uppercase tabular-nums">
-                      <AlertTriangle
-                        className="h-2.5 w-2.5 shrink-0"
-                        aria-hidden="true"
-                      />
-                      <span>
-                        {paper.errataCount} BOOK ERRATA
-                      </span>
-                    </span>
-                  ) : null}
                 </div>
 
                 <span className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[var(--ink)]">

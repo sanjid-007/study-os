@@ -28,8 +28,8 @@ export default function ExamsPage() {
 
         <p className="max-w-prose text-sm leading-[22px] text-[var(--ink-muted)]">
           Full recruitment exam papers organized chronologically by year,
-          institute, and examining authority with verified solutions and book
-          errata flags.
+          institute, and examining authority with clear, plain-English
+          solutions.
         </p>
       </header>
 

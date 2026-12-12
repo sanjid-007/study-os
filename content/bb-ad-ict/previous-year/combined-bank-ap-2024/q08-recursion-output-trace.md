@@ -15,7 +15,6 @@ examYear: 2024
 examDate: "2024-02-09"
 examAuthority: BIBM
 questionOrder: 8
-sourcePage: Compact IT p.298
 hasErrata: false
 inMistakeVault: true
 memoryHook: "In each recursive frame, x-- prints old x (making x-1), then --x decrements AGAIN (to x-2) before recursing -- so unwinding prints x-2 in reverse: 5, 3, 1, then -1, 1, 3."

@@ -15,7 +15,6 @@ examYear: 2024
 examDate: "2024-02-09"
 examAuthority: BIBM
 questionOrder: 6
-sourcePage: Compact IT p.297
 hasErrata: false
 inMistakeVault: false
 memoryHook: "In relational SQL: 1:1 puts a UNIQUE FK on either side, 1:N puts the FK on the 'Many' side, and M:N ALWAYS requires a separate junction (bridge) table."
@@ -28,6 +27,10 @@ tags:
   - bibm
   - written
 ---
+
+## Problem Statement
+
+Discuss the **different types of relationships (cardinality)** in a Database Management System (DBMS) with examples and relational mapping rules.
 
 ## Overview
 

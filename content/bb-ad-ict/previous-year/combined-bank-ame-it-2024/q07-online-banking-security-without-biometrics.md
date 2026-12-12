@@ -15,7 +15,6 @@ examYear: 2024
 examDate: "2024-02-24"
 examAuthority: BIBM
 questionOrder: 7
-sourcePage: Compact IT p.306-307
 hasErrata: false
 inMistakeVault: false
 memoryHook: "Without biometrics, harden OTP-based banking with 6 non-biometric layers: Phishing-resistant 2FA (TOTP/FIDO2), Dynamic Transaction Signing, Device Fingerprinting, TLS 1.3 + Pinning, AI Fraud Velocity Rules, and Secure SDLC."

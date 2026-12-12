@@ -15,7 +15,6 @@ examYear: 2024
 examDate: "2024-02-24"
 examAuthority: BIBM
 questionOrder: 1
-sourcePage: Compact IT p.299-300
 hasErrata: false
 inMistakeVault: false
 memoryHook: "Multiprocessor = tightly coupled shared memory (needs Invalidation or Update cache coherence); Multicomputer = loosely coupled message-passing; 4-stage pipeline = IF -> ID -> EX -> WB."
@@ -29,6 +28,12 @@ tags:
   - bibm
   - written
 ---
+
+## Problem Statement
+
+1. Differentiate between a **Multiprocessor System** and a **Multicomputer System**.
+2. Explain **Shared Memory** and discuss the **two schemes** used to maintain **cache coherence**.
+3. What is **pipelining**? Explain the **4 stages** of an instruction pipeline.
 
 ## 1. Multiprocessor vs. Multicomputer System
 

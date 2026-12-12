@@ -7,7 +7,6 @@ subject: networking
 subjectLabel: Computer Networks
 topic: Cryptography & Key Exchange
 itemType: mcq
-sourcePage: Compact IT p.103
 options:
   - "(a) Needham-Schroeder"
   - "(b) Otway-Rees"
@@ -25,7 +24,7 @@ tags:
   - mcq
 ---
 
-## Question Prompt
+## Question
 
 In the ____ protocol, the symmetric key is $K = G^{xy} \bmod N$, where $G$ and $N$ are public numbers.
 

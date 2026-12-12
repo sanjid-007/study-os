@@ -2,7 +2,7 @@
 
 import { useMemo, useState, useEffect, type KeyboardEvent } from "react";
 import { useRouter } from "next/navigation";
-import { AlertTriangle, ArrowRight, FileText, Search, X } from "lucide-react";
+import { ArrowRight, FileText, Search, X } from "lucide-react";
 import type { ExamPaperSummary, SearchIndexItem } from "@/lib/schema";
 
 interface CommandPaletteProps {
@@ -29,7 +29,7 @@ export function SearchTriggerButton() {
           aria-hidden="true"
         />
         <span className="truncate text-sm text-[var(--ink-muted)]">
-          Jump to study card ID, exam paper, topic, or source page...
+          Jump to question ID, exam paper, subject, or topic...
         </span>
       </span>
       <kbd className="shrink-0 rounded-sm border border-[var(--hairline)] bg-[var(--surface-elevated)] px-2 py-1 font-mono text-[11px] leading-[14px] font-medium tracking-[0.08em] text-[var(--ink-muted)]">
@@ -76,7 +76,6 @@ function CommandPaletteDialog({
         item.topic,
         item.trackLabel,
         item.subjectLabel,
-        item.sourcePage ?? "",
         item.examInstitute ?? "",
         item.examYear ? String(item.examYear) : "",
         item.tags.join(" "),
@@ -180,7 +179,7 @@ function CommandPaletteDialog({
               setActiveIndex(0);
             }}
             onKeyDown={handleInputKeyDown}
-            placeholder="Search by card ID, exam institute, topic, source page, or tag..."
+            placeholder="Jump to question ID, exam paper, subject, or topic..."
             aria-label="Search study cards and exam papers"
             className="w-full border-0 bg-transparent text-sm text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus:ring-0 focus:outline-none"
           />
@@ -294,13 +293,9 @@ function CommandPaletteDialog({
                                 <span className="rounded-sm border border-[var(--hairline)] bg-[var(--surface-elevated)] px-1.5 py-0.5 font-mono text-[10px] tracking-[0.08em] text-[var(--ink)] uppercase">
                                   {item.itemType}
                                 </span>
-                                {item.hasErrata ? (
-                                  <span className="inline-flex items-center gap-1 rounded-sm bg-[var(--errata)] px-1.5 py-0.5 font-mono text-[10px] tracking-[0.08em] text-[var(--errata-fg)] uppercase">
-                                    <AlertTriangle
-                                      className="h-2.5 w-2.5"
-                                      aria-hidden="true"
-                                    />
-                                    <span>BOOK ERRATA</span>
+                                {item.inMistakeVault ? (
+                                  <span className="inline-flex items-center rounded-sm border border-[var(--hairline-strong)] bg-[var(--surface-elevated)] px-1.5 py-0.5 font-mono text-[10px] tracking-[0.08em] text-[var(--ink)] uppercase">
+                                    VAULT
                                   </span>
                                 ) : null}
                               </div>
@@ -309,7 +304,6 @@ function CommandPaletteDialog({
                               </p>
                               <p className="truncate text-xs text-[var(--ink-muted)]">
                                 {item.trackLabel} &middot; {item.subjectLabel}
-                                {item.sourcePage ? ` \u00b7 ${item.sourcePage}` : ""}
                               </p>
                             </div>
                             <ArrowRight

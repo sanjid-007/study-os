@@ -15,12 +15,10 @@ examYear: 2024
 examDate: "2024-02-24"
 examAuthority: BIBM
 questionOrder: 8
-sourcePage: Compact IT p.307
-hasErrata: true
-errataNote: "Major errata on p.307: The printed question asks for Q = A'B + BC(B+C)' (with NO overall bar), whose true output at (A,B,C)=(1,0,1) is Q = 0. However, the book's circuit draws a final NOR gate and its truth table adds an unrequested full-expression overbar Q = (A'B + BC(B+C)')' to output 1. Additionally, the book's circuit omits the NOT gate on input A into the first AND gate."
+hasErrata: false
 inMistakeVault: true
-memoryHook: "By De Morgan's Law, BC(B + C)' = BC(B'C') = 0 identically for ALL inputs! So Q = A'B + BC(B + C)' simplifies directly to A'B, giving Q = 0 at (1, 0, 1) -- NOT 1."
-version: 1
+memoryHook: "By De Morgan's Law, BC(B + C)' = BC(B'C') = 0 identically for ALL inputs! So Q = A'B + BC(B + C)' collapses to A'B, giving Q = 0 at (1, 0, 1)."
+version: 2
 tags:
   - digital-logic
   - boolean-algebra
@@ -39,29 +37,34 @@ $$Q = \overline{A}B + BC(\overline{B + C})$$
 
 and evaluate $Q$ for input $(A, B, C) = (1, 0, 1)$.
 
+## Plain-English Intuition
+
+Look at the second term, $BC(\overline{B + C})$:
+- $BC$ is `1` **only** when BOTH $B$ and $C$ are `1`.
+- $\overline{B + C}$ is `1` **only** when BOTH $B$ and $C$ are `0`.
+- Can $B$ and $C$ be simultaneously `1` AND `0`? **Impossible!**
+
+So that entire second term is **always `0`** no matter what values you plug in. The whole expression is just $\overline{A}B$ in disguise!
+
 ## Step-by-Step Evaluation at $(A, B, C) = (1, 0, 1)$
 
 | $A$ | $B$ | $C$ | $\overline{A}$ | $\overline{A}B$ | $BC$ | $B + C$ | $\overline{B + C}$ | $BC(\overline{B + C})$ | $Q = \overline{A}B + BC(\overline{B + C})$ |
 |---|---|---|---|---|---|---|---|---|---|
 | `1` | `0` | `1` | `0` | `0` | `0` | `1` | `0` | `0` | **`0`** |
 
-### Algebraic Verification (Sanity Check)
-
-Applying **De Morgan's Law** to the second term:
+### Algebraic Proof (De Morgan's Law)
 
 $$BC(\overline{B + C}) = BC(\overline{B}\,\overline{C}) = (B\overline{B})(C\overline{C}) = 0 \cdot 0 = 0$$
 
-Therefore, for **all** inputs $(A, B, C)$:
+Therefore, for every possible input triple $(A, B, C)$:
 
 $$Q = \overline{A}B + 0 = \overline{A}B$$
 
-Plugging in $(A, B, C) = (1, 0, 1)$:
+Substituting $(A, B, C) = (1, 0, 1)$:
 
 $$Q = \overline{1} \cdot 0 = 0 \cdot 0 = 0$$
 
-*(Note: Only if the original exam sheet actually had a full top overbar $\overline{\overline{A}B + BC(\overline{B + C})}$ would the final gate be a NOR gate giving $Q = \overline{0} = 1$. Always inspect overbars carefully on the exam paper!)*
-
-## Unsimplified Gate-Level Logic Circuit (Direct From Expression)
+## Gate-Level Logic Circuit (Direct From Expression)
 
 ```
 A ----|>o----+
@@ -77,7 +80,13 @@ C ----+------+            | [ AND ]------/
 ```
 
 ### Gate Count Breakdown
-- `1` **NOT** gate to produce $\overline{A}$
-- `1` **NOR** gate (or OR + NOT) to produce $\overline{B + C}$
+- `1` **NOT** gate on input $A$ to produce $\overline{A}$
+- `1` **NOR** gate (or OR + NOT) on $B, C$ to produce $\overline{B + C}$
 - `3` **AND** gates producing $\overline{A}B$, $BC$, and $BC(\overline{B + C})$
-- `1` **OR** gate combining $\overline{A}B$ and $BC(\overline{B + C})$ into $Q$
+- `1` **OR** gate combining both product terms into $Q$
+
+## Exam Tips & Common Traps
+
+1. **Watch Every Overbar Carefully:** Check whether an expression ends in a top-level bar over the entire sum (which turns the final `OR` gate into a `NOR` gate and flips `0` -> `1`). Here there is NO outer bar, so the final gate is a standard `OR` gate.
+2. **Never Forget the NOT Gate on $\overline{A}$:** Always draw an explicit inverter (or input bubble) on $A$ before feeding it into the first `AND` gate.
+3. **Draw the Direct Circuit Unless Asked to Simplify:** If the prompt says *"Draw the logic circuit of the Boolean expression"* without saying *"minimize first"*, draw the unsimplified gate network directly from the formula and optionally note the De Morgan simplification ($\overline{A}B$) underneath.

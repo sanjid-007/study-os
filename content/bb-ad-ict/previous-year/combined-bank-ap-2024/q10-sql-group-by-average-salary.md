@@ -15,7 +15,6 @@ examYear: 2024
 examDate: "2024-02-09"
 examAuthority: BIBM
 questionOrder: 10
-sourcePage: Compact IT p.299
 hasErrata: false
 inMistakeVault: false
 memoryHook: "WHERE filters individual rows BEFORE grouping; HAVING filters aggregated groups AFTER GROUP BY -- and AVG() ignores NULL salaries automatically."

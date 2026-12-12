@@ -1,78 +1,244 @@
 import Link from "next/link";
-import { AlertTriangle, ArrowRight } from "lucide-react";
-import { getAllItems, getNavigationTree } from "@/lib/content";
+import { ArrowRight } from "lucide-react";
+import {
+  getAllItems,
+  getExamPapers,
+  getFlaggedItems,
+  getNavigationTree,
+} from "@/lib/content";
 import { SearchTriggerButton } from "@/components/CommandPalette";
+
+const MAX_RECENT_CARDS = 6;
 
 export default function HomePage() {
   const tracks = getNavigationTree();
   const items = getAllItems();
+  const papers = getExamPapers();
+  const vaultItems = getFlaggedItems();
+
   const totalSubjects = tracks.reduce(
     (sum, track) => sum + track.subjects.length,
     0
   );
+  const latestPapers = papers.slice(0, 3);
+  const recentItems = items.slice(0, MAX_RECENT_CARDS);
 
   return (
-    <div className="mx-auto flex w-full max-w-5xl flex-col gap-8">
-      {/* Editorial Masthead */}
+    <div className="mx-auto flex w-full max-w-5xl flex-col gap-10">
+      {/* 1. Clean Editorial Masthead */}
       <header className="flex flex-col gap-4 border-b border-[var(--hairline)] pb-8">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <span className="font-mono text-[11px] leading-[14px] font-medium tracking-[0.08em] text-[var(--ink-muted)] uppercase">
-            EXAMINATION ARCHIVE
+            STUDYOS &middot; EXAMINATION ARCHIVE
           </span>
           <span className="font-mono text-[11px] leading-[14px] font-medium tracking-[0.08em] text-[var(--ink-muted)] uppercase tabular-nums">
-            {String(tracks.length).padStart(2, "0")} TRACKS &middot;{" "}
-            {String(totalSubjects).padStart(2, "0")} SUBJECTS
+            {String(papers.length).padStart(2, "0")} PAPERS &middot;{" "}
+            {String(items.length).padStart(2, "0")} CARDS &middot;{" "}
+            {String(tracks.length).padStart(2, "0")} TRACKS
           </span>
         </div>
 
         <h1 className="font-serif text-4xl leading-[1.08] font-normal tracking-[-0.02em] text-balance text-[var(--ink)] sm:text-5xl lg:text-[56px] lg:leading-[60px]">
-          Precision Examination Archive
+          StudyOS
         </h1>
 
-        <p className="max-w-prose text-base leading-[26px] text-pretty text-[var(--ink-muted)] tabular-nums">
-          {items.length} verified Markdown study{" "}
-          {items.length === 1 ? "card" : "cards"} indexed across {tracks.length}{" "}
-          active {tracks.length === 1 ? "track" : "tracks"} and {totalSubjects}{" "}
-          {totalSubjects === 1 ? "subject" : "subjects"}.
+        <p className="max-w-prose text-base leading-[26px] text-pretty text-[var(--ink-muted)]">
+          Structured previous-year exam papers, topic drills, and plain-English
+          solutions with click-to-reveal active recall.
         </p>
       </header>
 
-      {/* Live Quick-Jump Trigger Bar */}
+      {/* 2. Prominent Quick-Jump Search Bar */}
       <section aria-label="Quick Jump Search">
         <SearchTriggerButton />
       </section>
 
-      {/* Architectural Hairline Grid of Exam Tracks */}
-      <section aria-labelledby="tracks-heading" className="flex flex-col gap-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <h2
-              id="tracks-heading"
-              className="font-mono text-[12px] leading-[16px] font-medium tracking-[0.06em] text-[var(--ink-muted)] uppercase"
-            >
-              EXAM TRACKS
-            </h2>
-            <span className="font-mono text-[11px] leading-[14px] font-medium tracking-[0.08em] text-[var(--ink-subtle)] uppercase tabular-nums">
-              {String(tracks.length).padStart(2, "0")} ACTIVE
-            </span>
-          </div>
+      {/* 3. 3-Column Start Here Navigation Hub */}
+      <section aria-labelledby="start-here-heading" className="flex flex-col gap-4">
+        <div className="flex items-center justify-between">
+          <h2
+            id="start-here-heading"
+            className="font-mono text-[12px] leading-[16px] font-medium tracking-[0.06em] text-[var(--ink-muted)] uppercase"
+          >
+            START HERE
+          </h2>
+          <span className="font-mono text-[11px] leading-[14px] font-medium tracking-[0.08em] text-[var(--ink-subtle)] uppercase">
+            03 STUDY MODES
+          </span>
+        </div>
 
+        <div className="grid grid-cols-1 gap-px border border-[var(--hairline)] bg-[var(--hairline)] md:grid-cols-3">
+          {/* 01 Previous Year Papers */}
           <Link
             href="/exams"
-            className="inline-flex items-center gap-1.5 font-mono text-[11px] leading-[14px] font-medium tracking-[0.08em] text-[var(--ink)] uppercase transition-opacity duration-100 ease-out hover:opacity-75"
+            className="group flex flex-col justify-between gap-6 bg-[var(--surface)] p-6 transition-colors duration-100 ease-out hover:bg-[var(--surface-elevated)]"
           >
-            <span>Browse Previous Year Papers</span>
-            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            <div className="flex flex-col gap-3">
+              <div className="flex items-baseline justify-between gap-3">
+                <span className="font-mono text-2xl leading-none font-normal tracking-[-0.04em] text-[var(--ink-muted)] tabular-nums">
+                  01
+                </span>
+                <span className="font-mono text-[11px] leading-[14px] font-medium tracking-[0.08em] text-[var(--ink-muted)] uppercase tabular-nums">
+                  {String(papers.length).padStart(2, "0")}{" "}
+                  {papers.length === 1 ? "PAPER" : "PAPERS"}
+                </span>
+              </div>
+              <h3 className="font-serif text-2xl leading-[1.15] font-normal tracking-[-0.01em] text-[var(--ink)]">
+                Previous Year Papers
+              </h3>
+              <p className="text-[13px] leading-[20px] text-[var(--ink-muted)]">
+                Practice full recruitment papers in exact exam sequence by year
+                and authority.
+              </p>
+            </div>
+
+            <div className="flex items-center justify-between border-t border-[var(--hairline)] pt-3.5 text-[13px] font-medium text-[var(--ink)]">
+              <span>Open Papers</span>
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </div>
           </Link>
+
+          {/* 02 Study by Subject */}
+          <a
+            href="#tracks-section"
+            className="group flex flex-col justify-between gap-6 bg-[var(--surface)] p-6 transition-colors duration-100 ease-out hover:bg-[var(--surface-elevated)]"
+          >
+            <div className="flex flex-col gap-3">
+              <div className="flex items-baseline justify-between gap-3">
+                <span className="font-mono text-2xl leading-none font-normal tracking-[-0.04em] text-[var(--ink-muted)] tabular-nums">
+                  02
+                </span>
+                <span className="font-mono text-[11px] leading-[14px] font-medium tracking-[0.08em] text-[var(--ink-muted)] uppercase tabular-nums">
+                  {String(totalSubjects).padStart(2, "0")}{" "}
+                  {totalSubjects === 1 ? "SUBJECT" : "SUBJECTS"}
+                </span>
+              </div>
+              <h3 className="font-serif text-2xl leading-[1.15] font-normal tracking-[-0.01em] text-[var(--ink)]">
+                Study by Subject
+              </h3>
+              <p className="text-[13px] leading-[20px] text-[var(--ink-muted)]">
+                Focus on one topic at a time across DBMS, C, Networking, OS, or
+                IELTS.
+              </p>
+            </div>
+
+            <div className="flex items-center justify-between border-t border-[var(--hairline)] pt-3.5 text-[13px] font-medium text-[var(--ink)]">
+              <span>Choose Track</span>
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </div>
+          </a>
+
+          {/* 03 Mistake Vault */}
+          <Link
+            href="/mistake-vault"
+            className="group flex flex-col justify-between gap-6 bg-[var(--surface)] p-6 transition-colors duration-100 ease-out hover:bg-[var(--surface-elevated)]"
+          >
+            <div className="flex flex-col gap-3">
+              <div className="flex items-baseline justify-between gap-3">
+                <span className="font-mono text-2xl leading-none font-normal tracking-[-0.04em] text-[var(--ink-muted)] tabular-nums">
+                  03
+                </span>
+                <span className="font-mono text-[11px] leading-[14px] font-medium tracking-[0.08em] text-[var(--ink-muted)] uppercase tabular-nums">
+                  {String(vaultItems.length).padStart(2, "0")}{" "}
+                  {vaultItems.length === 1 ? "CARD" : "CARDS"}
+                </span>
+              </div>
+              <h3 className="font-serif text-2xl leading-[1.15] font-normal tracking-[-0.01em] text-[var(--ink)]">
+                Mistake Vault
+              </h3>
+              <p className="text-[13px] leading-[20px] text-[var(--ink-muted)]">
+                Drill high-trap questions and tricky concepts saved for pre-exam
+                revision.
+              </p>
+            </div>
+
+            <div className="flex items-center justify-between border-t border-[var(--hairline)] pt-3.5 text-[13px] font-medium text-[var(--ink)]">
+              <span>Open Vault</span>
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </div>
+          </Link>
+        </div>
+      </section>
+
+      {/* 4. Latest Exam Papers Strip */}
+      {latestPapers.length > 0 ? (
+        <section aria-labelledby="latest-papers-heading" className="flex flex-col gap-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2
+              id="latest-papers-heading"
+              className="font-mono text-[12px] leading-[16px] font-medium tracking-[0.06em] text-[var(--ink-muted)] uppercase"
+            >
+              LATEST EXAM PAPERS
+            </h2>
+            <Link
+              href="/exams"
+              className="inline-flex items-center gap-1.5 font-mono text-[11px] leading-[14px] font-medium tracking-[0.08em] text-[var(--ink)] uppercase transition-opacity duration-100 ease-out hover:opacity-75"
+            >
+              <span>View All Papers</span>
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-1 gap-px border border-[var(--hairline)] bg-[var(--hairline)] md:grid-cols-2 lg:grid-cols-3">
+            {latestPapers.map((paper) => (
+              <Link
+                key={paper.examSlug}
+                href={`/exams/${paper.examSlug}`}
+                className="group flex flex-col justify-between gap-5 bg-[var(--surface)] p-5 transition-colors duration-100 ease-out hover:bg-[var(--surface-elevated)]"
+              >
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between gap-2 font-mono text-[11px] leading-[14px] font-medium tracking-[0.08em] text-[var(--ink-muted)] uppercase tabular-nums">
+                    <span>
+                      {paper.examYear}
+                      {paper.examAuthority ? ` \u00b7 ${paper.examAuthority}` : ""}
+                    </span>
+                    <span>
+                      {String(paper.questionCount).padStart(2, "0")} Qs
+                    </span>
+                  </div>
+                  <h3 className="font-serif text-2xl leading-[1.15] font-normal tracking-[-0.01em] text-[var(--ink)]">
+                    {paper.examInstitute}
+                  </h3>
+                  <p className="line-clamp-2 text-[13px] leading-[19px] text-[var(--ink-muted)]">
+                    {paper.examPost}
+                  </p>
+                </div>
+
+                <div className="flex items-center justify-between border-t border-[var(--hairline)] pt-3 font-mono text-[11px] leading-[14px] font-medium tracking-[0.08em] text-[var(--ink)] uppercase">
+                  <span>OPEN PAPER</span>
+                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </div>
+              </Link>
+            ))}
+          </div>
+        </section>
+      ) : null}
+
+      {/* 5. Compact Exam Tracks Section (Inline Subject Pills) */}
+      <section
+        id="tracks-section"
+        aria-labelledby="tracks-heading"
+        className="flex scroll-mt-20 flex-col gap-4"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2
+            id="tracks-heading"
+            className="font-mono text-[12px] leading-[16px] font-medium tracking-[0.06em] text-[var(--ink-muted)] uppercase"
+          >
+            EXAM TRACKS
+          </h2>
+          <span className="font-mono text-[11px] leading-[14px] font-medium tracking-[0.08em] text-[var(--ink-subtle)] uppercase tabular-nums">
+            {String(tracks.length).padStart(2, "0")} ACTIVE
+          </span>
         </div>
 
         <div className="grid grid-cols-1 gap-px border border-[var(--hairline)] bg-[var(--hairline)] md:grid-cols-2">
           {tracks.map((track, idx) => (
             <div
               key={track.slug}
-              className="flex flex-col justify-between gap-6 bg-[var(--surface)] p-6 sm:p-8"
+              className="flex flex-col justify-between gap-6 bg-[var(--surface)] p-6"
             >
-              <div className="flex flex-col gap-5">
+              <div className="flex flex-col gap-4">
                 <div className="flex items-start justify-between gap-4">
                   <div className="flex flex-col gap-1">
                     <span className="font-mono text-[11px] leading-[14px] font-medium tracking-[0.08em] text-[var(--ink-muted)] uppercase">
@@ -82,40 +248,34 @@ export default function HomePage() {
                       {track.label}
                     </h3>
                   </div>
-                  <span className="shrink-0 font-mono text-3xl leading-none font-normal tracking-[-0.04em] text-[var(--ink-muted)] tabular-nums sm:text-5xl">
+                  <span className="shrink-0 font-mono text-3xl leading-none font-normal tracking-[-0.04em] text-[var(--ink-muted)] tabular-nums">
                     {String(idx + 1).padStart(2, "0")}
                   </span>
                 </div>
 
-                <ul className="divide-y divide-[var(--hairline)] border-t border-[var(--hairline)]">
+                {/* Compact Inline Subject Pill Links */}
+                <div className="flex flex-wrap gap-1.5">
                   {track.subjects.map((subject) => (
-                    <li key={subject.slug}>
-                      <Link
-                        href={`/${track.slug}/${subject.slug}`}
-                        className="group -mx-2 flex items-center justify-between px-2 py-2.5 text-sm text-[var(--ink)] transition-colors duration-100 ease-out hover:bg-[var(--surface-elevated)]"
-                      >
-                        <span className="truncate font-normal">
-                          {subject.label}
-                        </span>
-                        <span className="ml-3 flex shrink-0 items-center gap-2 font-mono text-[11px] tracking-[0.06em] text-[var(--ink-muted)] tabular-nums group-hover:text-[var(--ink)]">
-                          <span>{String(subject.count).padStart(2, "0")}</span>
-                          <ArrowRight
-                            className="h-3.5 w-3.5"
-                            aria-hidden="true"
-                          />
-                        </span>
-                      </Link>
-                    </li>
+                    <Link
+                      key={subject.slug}
+                      href={`/${track.slug}/${subject.slug}`}
+                      className="inline-flex items-center gap-1.5 rounded-sm border border-[var(--hairline)] bg-[var(--surface-elevated)] px-2.5 py-1 text-xs text-[var(--ink)] transition-colors duration-100 ease-out hover:border-[var(--hairline-strong)] hover:bg-[var(--surface-hover)]"
+                    >
+                      <span>{subject.label}</span>
+                      <span className="font-mono text-[10px] text-[var(--ink-muted)] tabular-nums">
+                        {String(subject.count).padStart(2, "0")}
+                      </span>
+                    </Link>
                   ))}
-                </ul>
+                </div>
               </div>
 
-              <div className="flex items-center justify-between border-t border-[var(--hairline)] pt-4">
-                <span className="font-mono text-[11px] leading-[14px] font-medium tracking-[0.08em] text-[var(--ink)] uppercase tabular-nums">
+              <div className="flex items-center justify-between border-t border-[var(--hairline)] pt-4 font-mono text-[11px] leading-[14px] font-medium tracking-[0.08em] uppercase tabular-nums">
+                <span className="text-[var(--ink)]">
                   {String(track.totalCount).padStart(2, "0")}{" "}
                   {track.totalCount === 1 ? "CARD" : "CARDS"}
                 </span>
-                <span className="font-mono text-[11px] leading-[14px] font-medium tracking-[0.08em] text-[var(--ink-muted)] uppercase tabular-nums">
+                <span className="text-[var(--ink-muted)]">
                   {String(track.subjects.length).padStart(2, "0")}{" "}
                   {track.subjects.length === 1 ? "SUBJECT" : "SUBJECTS"}
                 </span>
@@ -125,17 +285,17 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Recent Study Cards Ledger */}
-      <section aria-labelledby="ledger-heading" className="flex flex-col gap-4">
-        <div className="flex items-center justify-between">
+      {/* 6. Capped Recent Study Cards Preview (Max 6 Items) */}
+      <section aria-labelledby="recent-heading" className="flex flex-col gap-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <h2
-            id="ledger-heading"
+            id="recent-heading"
             className="font-mono text-[12px] leading-[16px] font-medium tracking-[0.06em] text-[var(--ink-muted)] uppercase"
           >
-            RECENT STUDY CARDS LEDGER
+            RECENT ADDITIONS
           </h2>
           <span className="font-mono text-[11px] leading-[14px] font-medium tracking-[0.08em] text-[var(--ink-muted)] uppercase tabular-nums">
-            SHOWING {String(items.length).padStart(2, "0")} OF{" "}
+            SHOWING {String(recentItems.length).padStart(2, "0")} OF{" "}
             {String(items.length).padStart(2, "0")}
           </span>
         </div>
@@ -154,19 +314,13 @@ export default function HomePage() {
                   scope="col"
                   className="px-4 py-2.5 font-mono text-[11px] leading-[14px] font-medium tracking-[0.08em] text-[var(--ink-muted)] uppercase"
                 >
-                  TITLE &amp; TOPIC
+                  TITLE &amp; SUBJECT
                 </th>
                 <th
                   scope="col"
                   className="px-4 py-2.5 font-mono text-[11px] leading-[14px] font-medium tracking-[0.08em] whitespace-nowrap text-[var(--ink-muted)] uppercase"
                 >
                   TYPE
-                </th>
-                <th
-                  scope="col"
-                  className="px-4 py-2.5 font-mono text-[11px] leading-[14px] font-medium tracking-[0.08em] whitespace-nowrap text-[var(--ink-muted)] uppercase"
-                >
-                  VER
                 </th>
                 <th
                   scope="col"
@@ -177,7 +331,7 @@ export default function HomePage() {
               </tr>
             </thead>
             <tbody className="divide-y divide-[var(--hairline)]">
-              {items.map((item) => {
+              {recentItems.map((item) => {
                 const href = `/${item.track}/${item.subject}/${item.id}`;
                 return (
                   <tr
@@ -198,8 +352,7 @@ export default function HomePage() {
                           {item.title}
                         </span>
                         <span className="block text-xs leading-[18px] text-[var(--ink-muted)]">
-                          {item.trackLabel} &middot; {item.subjectLabel}{" "}
-                          &middot; {item.topic}
+                          {item.trackLabel} &middot; {item.subjectLabel}
                         </span>
                       </Link>
                     </td>
@@ -208,19 +361,10 @@ export default function HomePage() {
                         {item.itemType}
                       </span>
                     </td>
-                    <td className="px-4 py-3.5 align-top whitespace-nowrap">
-                      <span className="font-mono text-[11px] leading-[14px] font-medium tracking-[0.08em] text-[var(--ink-muted)] uppercase tabular-nums">
-                        v{item.version}
-                      </span>
-                    </td>
                     <td className="px-4 py-3.5 text-right align-top whitespace-nowrap">
-                      {item.hasErrata ? (
-                        <span className="inline-flex items-center gap-1 rounded-sm bg-[var(--errata)] px-2 py-0.5 font-mono text-[11px] leading-[14px] font-medium tracking-[0.08em] text-[var(--errata-fg)] uppercase">
-                          <AlertTriangle
-                            className="h-3 w-3 shrink-0"
-                            aria-hidden="true"
-                          />
-                          <span>BOOK ERRATA</span>
+                      {item.inMistakeVault ? (
+                        <span className="inline-flex items-center rounded-sm border border-[var(--hairline-strong)] bg-[var(--surface-elevated)] px-2 py-0.5 font-mono text-[11px] leading-[14px] font-medium tracking-[0.08em] text-[var(--ink)] uppercase">
+                          VAULT
                         </span>
                       ) : (
                         <span className="font-mono text-[11px] leading-[14px] font-medium tracking-[0.08em] text-[var(--ink-muted)] uppercase">
@@ -233,6 +377,23 @@ export default function HomePage() {
               })}
             </tbody>
           </table>
+        </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-[var(--ink-muted)]">
+          <span>
+            Press{" "}
+            <kbd className="rounded-sm border border-[var(--hairline)] bg-[var(--surface-elevated)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--ink)]">
+              {"\u2318"}K
+            </kbd>{" "}
+            anywhere to jump directly to any of the {items.length} study cards.
+          </span>
+          <Link
+            href="/exams"
+            className="inline-flex items-center gap-1 font-mono text-[11px] font-medium tracking-[0.08em] text-[var(--ink)] uppercase transition-opacity duration-100 ease-out hover:opacity-75"
+          >
+            <span>Browse Full Archive</span>
+            <ArrowRight className="h-3 w-3" aria-hidden="true" />
+          </Link>
         </div>
       </section>
     </div>

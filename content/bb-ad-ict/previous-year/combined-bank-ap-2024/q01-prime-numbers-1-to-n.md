@@ -15,7 +15,6 @@ examYear: 2024
 examDate: "2024-02-09"
 examAuthority: BIBM
 questionOrder: 1
-sourcePage: Compact IT p.294
 hasErrata: false
 inMistakeVault: false
 memoryHook: "1 is NOT prime; start at 2 and test divisors only up to sqrt(num) (using i * i <= num to avoid floating-point sqrt)."
