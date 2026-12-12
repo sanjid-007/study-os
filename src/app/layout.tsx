@@ -1,13 +1,20 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import { Plus_Jakarta_Sans, JetBrains_Mono } from "next/font/google";
+import { Instrument_Serif, Geist, JetBrains_Mono } from "next/font/google";
 import { getNavigationTree } from "@/lib/content";
 import { AppShell } from "@/components/AppShell";
 import "./globals.css";
 
-const plusJakartaSans = Plus_Jakarta_Sans({
+const instrumentSerif = Instrument_Serif({
+  weight: "400",
   subsets: ["latin"],
-  variable: "--font-plus-jakarta-sans",
+  variable: "--font-instrument-serif",
+  display: "swap",
+});
+
+const geist = Geist({
+  subsets: ["latin"],
+  variable: "--font-geist",
   display: "swap",
 });
 
@@ -23,18 +30,17 @@ export const metadata: Metadata = {
     template: "%s \u00b7 StudyOS",
   },
   description:
-    "Distraction-free, Markdown-driven study platform for exam preparation.",
+    "Pure monochrome Swiss-editorial study archive for competitive technical and academic examination preparation.",
 };
 
 const themeInitScript = `
 (function() {
   try {
     var stored = window.localStorage.getItem('study-os-theme');
-    var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-    if (stored === 'dark' || (!stored && prefersDark)) {
-      document.documentElement.classList.add('dark');
-    } else {
+    if (stored === 'light') {
       document.documentElement.classList.remove('dark');
+    } else {
+      document.documentElement.classList.add('dark');
     }
   } catch (e) {}
 })();
@@ -47,7 +53,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${plusJakartaSans.variable} ${jetBrainsMono.variable}`}
+      className={`dark ${instrumentSerif.variable} ${geist.variable} ${jetBrainsMono.variable}`}
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />

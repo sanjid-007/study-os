@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { AlertTriangle, ArrowRight, Lightbulb } from "lucide-react";
+import { AlertTriangle } from "lucide-react";
 import { getItemsBySubject, getNavigationTree } from "@/lib/content";
 
 interface SubjectPageProps {
@@ -46,68 +46,104 @@ export default async function SubjectPage({ params }: SubjectPageProps) {
   const { trackLabel, subjectLabel } = items[0];
 
   return (
-    <div className="space-y-6">
-      <header className="space-y-1.5">
-        <p className="text-sm font-medium text-[#0F766E] dark:text-teal-400">
-          {trackLabel}
-        </p>
-        <div className="flex flex-wrap items-baseline justify-between gap-3">
-          <h1 className="text-2xl font-bold tracking-tight text-[#1C1917] sm:text-3xl dark:text-slate-50">
-            {subjectLabel}
-          </h1>
-          <span className="font-mono text-xs text-[#78716C] dark:text-slate-400">
-            {items.length} {items.length === 1 ? "study card" : "study cards"}
+    <div className="mx-auto flex w-full max-w-5xl flex-col gap-8">
+      <header className="flex flex-col gap-3 border-b border-[var(--hairline)] pb-6">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <span className="font-mono text-[11px] leading-[14px] font-medium tracking-[0.08em] text-[var(--ink-muted)] uppercase">
+            {trackLabel}
+          </span>
+          <span className="font-mono text-[11px] leading-[14px] font-medium tracking-[0.08em] text-[var(--ink-muted)] uppercase tabular-nums">
+            {String(items.length).padStart(2, "0")}{" "}
+            {items.length === 1 ? "STUDY CARD" : "STUDY CARDS"}
           </span>
         </div>
+
+        <h1 className="font-serif text-3xl leading-[1.12] font-normal tracking-[-0.015em] text-[var(--ink)] sm:text-[42px]">
+          {subjectLabel}
+        </h1>
       </header>
 
-      <div className="grid gap-4">
-        {items.map((item) => (
-          <Link
-            key={item.id}
-            href={`/${track}/${subject}/${item.id}`}
-            className="group block rounded-2xl border border-[#E7E5E4] bg-white p-5 shadow-xs transition-colors hover:border-[#0F766E]/45 dark:border-slate-800 dark:bg-[#1E293B] dark:hover:border-teal-400/45"
-          >
-            <div className="flex items-start justify-between gap-4">
-              <div className="min-w-0 space-y-2">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="rounded-md border border-[#E7E5E4] bg-[#FAFAF8] px-2 py-0.5 font-mono text-xs font-medium text-[#1C1917] dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200">
-                    {item.id}
-                  </span>
-                  <span className="rounded-md bg-[#0F766E]/10 px-2 py-0.5 font-mono text-[11px] font-semibold text-[#0F766E] dark:bg-teal-400/15 dark:text-teal-300">
-                    {item.itemType.toUpperCase()}
-                  </span>
-                  <span className="text-xs text-[#78716C] dark:text-slate-400">
-                    {item.topic}
-                  </span>
-                  {item.hasErrata ? (
-                    <span className="inline-flex items-center gap-1 rounded-md border border-red-300 bg-red-50 px-2 py-0.5 text-[11px] font-semibold text-red-700 dark:border-red-500/40 dark:bg-red-500/15 dark:text-red-300">
-                      <AlertTriangle className="h-3 w-3" aria-hidden="true" />
-                      <span>Book Errata</span>
+      <div className="w-full overflow-x-auto border border-[var(--hairline)] bg-[var(--surface)]">
+        <table className="w-full border-collapse text-left">
+          <thead>
+            <tr className="border-b border-[var(--hairline)] bg-[var(--surface-elevated)]">
+              <th
+                scope="col"
+                className="px-4 py-2.5 font-mono text-[11px] leading-[14px] font-medium tracking-[0.08em] whitespace-nowrap text-[var(--ink-muted)] uppercase"
+              >
+                ID
+              </th>
+              <th
+                scope="col"
+                className="px-4 py-2.5 font-mono text-[11px] leading-[14px] font-medium tracking-[0.08em] text-[var(--ink-muted)] uppercase"
+              >
+                TITLE &amp; MEMORY HOOK
+              </th>
+              <th
+                scope="col"
+                className="px-4 py-2.5 font-mono text-[11px] leading-[14px] font-medium tracking-[0.08em] whitespace-nowrap text-[var(--ink-muted)] uppercase"
+              >
+                TYPE
+              </th>
+              <th
+                scope="col"
+                className="px-4 py-2.5 text-right font-mono text-[11px] leading-[14px] font-medium tracking-[0.08em] whitespace-nowrap text-[var(--ink-muted)] uppercase"
+              >
+                STATUS
+              </th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-[var(--hairline)]">
+            {items.map((item) => {
+              const href = `/${track}/${subject}/${item.id}`;
+              return (
+                <tr
+                  key={item.id}
+                  className="group transition-colors duration-100 ease-out hover:bg-[var(--surface-hover)]"
+                >
+                  <td className="px-4 py-4 align-top whitespace-nowrap">
+                    <Link
+                      href={href}
+                      className="font-mono text-[12px] leading-[16px] font-medium tracking-[0.06em] text-[var(--ink)] uppercase tabular-nums"
+                    >
+                      {item.id}
+                    </Link>
+                  </td>
+                  <td className="px-4 py-4 align-top">
+                    <Link href={href} className="block space-y-1.5">
+                      <span className="block text-[15px] leading-[22px] font-medium text-[var(--ink)]">
+                        {item.title}
+                      </span>
+                      <span className="block text-[13px] leading-[20px] text-[var(--ink-muted)]">
+                        {item.memoryHook}
+                      </span>
+                    </Link>
+                  </td>
+                  <td className="px-4 py-4 align-top whitespace-nowrap">
+                    <span className="inline-flex items-center rounded-sm border border-[var(--hairline)] bg-[var(--surface-elevated)] px-2 py-0.5 font-mono text-[11px] leading-[14px] font-medium tracking-[0.08em] text-[var(--ink)] uppercase">
+                      {item.itemType}
                     </span>
-                  ) : null}
-                </div>
-
-                <h2 className="text-lg font-semibold tracking-tight text-[#1C1917] group-hover:text-[#0F766E] dark:text-slate-100 dark:group-hover:text-teal-300">
-                  {item.title}
-                </h2>
-
-                <p className="flex items-start gap-2 text-sm leading-6 text-[#57534E] dark:text-slate-400">
-                  <Lightbulb
-                    className="mt-1 h-3.5 w-3.5 shrink-0 text-[#0F766E] dark:text-teal-400"
-                    aria-hidden="true"
-                  />
-                  <span>{item.memoryHook}</span>
-                </p>
-              </div>
-
-              <ArrowRight
-                className="mt-1 h-4 w-4 shrink-0 text-[#A8A29E] transition-transform group-hover:translate-x-0.5 group-hover:text-[#0F766E] dark:text-slate-500 dark:group-hover:text-teal-300"
-                aria-hidden="true"
-              />
-            </div>
-          </Link>
-        ))}
+                  </td>
+                  <td className="px-4 py-4 text-right align-top whitespace-nowrap">
+                    {item.hasErrata ? (
+                      <span className="inline-flex items-center gap-1 rounded-sm bg-[var(--errata)] px-2 py-0.5 font-mono text-[11px] leading-[14px] font-medium tracking-[0.08em] text-[var(--errata-fg)] uppercase">
+                        <AlertTriangle
+                          className="h-3 w-3 shrink-0"
+                          aria-hidden="true"
+                        />
+                        <span>BOOK ERRATA</span>
+                      </span>
+                    ) : (
+                      <span className="font-mono text-[11px] leading-[14px] font-medium tracking-[0.08em] text-[var(--ink-muted)] uppercase">
+                        VERIFIED
+                      </span>
+                    )}
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
       </div>
     </div>
   );

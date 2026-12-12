@@ -3,7 +3,7 @@
 import { useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BookOpen, ChevronRight, Home, Menu, X } from "lucide-react";
+import { ChevronRight, Menu, X } from "lucide-react";
 import type { TrackSummary } from "@/lib/schema";
 import { ThemeToggle } from "@/components/ThemeToggle";
 
@@ -23,7 +23,7 @@ function resolveBreadcrumbs(
 ): BreadcrumbSegment[] {
   const parts = pathname.split("/").filter(Boolean);
   if (parts.length === 0) {
-    return [{ label: "Dashboard" }];
+    return [{ label: "OVERVIEW" }];
   }
 
   const [trackSlug, subjectSlug, itemId] = parts;
@@ -32,101 +32,140 @@ function resolveBreadcrumbs(
 
   const crumbs: BreadcrumbSegment[] = [];
   if (track) {
-    crumbs.push({ label: track.label });
+    crumbs.push({ label: track.label.toUpperCase() });
   } else if (trackSlug) {
-    crumbs.push({ label: trackSlug });
+    crumbs.push({ label: trackSlug.toUpperCase() });
   }
 
   if (subject) {
     crumbs.push({
-      label: subject.label,
+      label: subject.label.toUpperCase(),
       href: itemId ? `/${trackSlug}/${subjectSlug}` : undefined,
     });
   } else if (subjectSlug) {
-    crumbs.push({ label: subjectSlug });
+    crumbs.push({ label: subjectSlug.toUpperCase() });
   }
 
   if (itemId) {
-    crumbs.push({ label: itemId });
+    crumbs.push({ label: itemId.toUpperCase() });
   }
 
   return crumbs;
 }
 
-function SidebarNav({
+function SidebarContent({
   tracks,
   pathname,
+  totalCards,
   onNavigate,
 }: {
   tracks: TrackSummary[];
   pathname: string;
+  totalCards: number;
   onNavigate?: () => void;
 }) {
   const isHome = pathname === "/";
 
   return (
-    <nav aria-label="Study tracks navigation" className="flex flex-col gap-6">
+    <div className="flex h-full flex-col justify-between">
       <div>
-        <Link
-          href="/"
-          onClick={onNavigate}
-          className={`flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
-            isHome
-              ? "bg-[#0F766E]/10 text-[#0F766E] dark:bg-teal-400/15 dark:text-teal-300"
-              : "text-[#44403C] hover:bg-[#F5F5F4] hover:text-[#1C1917] dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-slate-100"
-          }`}
-        >
-          <Home className="h-4 w-4 shrink-0" aria-hidden="true" />
-          <span>Overview</span>
-        </Link>
-      </div>
+        {/* Editorial Brand Masthead */}
+        <div className="flex items-center justify-between border-b border-[var(--hairline)] px-6 py-5">
+          <Link
+            href="/"
+            onClick={onNavigate}
+            className="font-serif text-[28px] leading-[32px] font-normal tracking-[-0.01em] text-[var(--ink)] transition-opacity duration-100 ease-out hover:opacity-80"
+          >
+            StudyOS
+          </Link>
+          <span className="font-mono text-[11px] leading-[14px] font-medium tracking-[0.08em] text-[var(--ink-muted)] uppercase tabular-nums">
+            ED. 2026
+          </span>
+        </div>
 
-      {tracks.map((track) => (
-        <div key={track.slug} className="space-y-1.5">
-          <div className="flex items-center justify-between px-3">
-            <span className="text-xs font-semibold tracking-wide text-[#78716C] dark:text-slate-400">
-              {track.label}
-            </span>
-            <span className="font-mono text-[11px] text-[#A8A29E] dark:text-slate-500">
-              {track.totalCount}
-            </span>
+        {/* Navigation */}
+        <nav
+          aria-label="Study tracks navigation"
+          className="flex flex-col gap-6 p-4"
+        >
+          <div>
+            <Link
+              href="/"
+              onClick={onNavigate}
+              className={`flex items-center justify-between rounded-sm border px-3 py-2 text-[13px] leading-[18px] font-medium tracking-[0.01em] transition-colors duration-100 ease-out ${
+                isHome
+                  ? "border-[var(--hairline-strong)] bg-[var(--surface-elevated)] text-[var(--ink)]"
+                  : "border-transparent text-[var(--ink-muted)] hover:border-[var(--hairline)] hover:bg-[var(--surface-elevated)] hover:text-[var(--ink)]"
+              }`}
+            >
+              <span>Overview</span>
+              <span className="font-mono text-[11px] tracking-[0.08em] text-[var(--ink-muted)] tabular-nums">
+                {String(totalCards).padStart(2, "0")}
+              </span>
+            </Link>
           </div>
 
-          <ul className="space-y-0.5">
-            {track.subjects.map((subject) => {
-              const href = `/${track.slug}/${subject.slug}`;
-              const isActive =
-                pathname === href || pathname.startsWith(`${href}/`);
+          {tracks.map((track, trackIndex) => (
+            <div
+              key={track.slug}
+              className="flex flex-col gap-1.5 border-t border-[var(--hairline)] pt-4"
+            >
+              <div className="flex items-center justify-between px-3">
+                <span className="truncate font-mono text-[11px] leading-[14px] font-medium tracking-[0.08em] text-[var(--ink-muted)] uppercase">
+                  {track.label}
+                </span>
+                <span className="ml-2 shrink-0 font-mono text-[11px] leading-[14px] tracking-[0.08em] text-[var(--ink-subtle)] tabular-nums">
+                  {String(trackIndex + 1).padStart(2, "0")}
+                </span>
+              </div>
 
-              return (
-                <li key={subject.slug}>
-                  <Link
-                    href={href}
-                    onClick={onNavigate}
-                    className={`flex items-center justify-between rounded-lg px-3 py-2 text-sm transition-colors ${
-                      isActive
-                        ? "bg-[#0F766E]/10 font-medium text-[#0F766E] dark:bg-teal-400/15 dark:text-teal-300"
-                        : "text-[#44403C] hover:bg-[#F5F5F4] hover:text-[#1C1917] dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-slate-100"
-                    }`}
-                  >
-                    <span className="truncate">{subject.label}</span>
-                    <span
-                      className={`ml-2 shrink-0 rounded-md px-1.5 py-0.5 font-mono text-[11px] ${
-                        isActive
-                          ? "bg-[#0F766E]/15 text-[#0F766E] dark:bg-teal-400/20 dark:text-teal-200"
-                          : "bg-[#F5F5F4] text-[#78716C] dark:bg-slate-800 dark:text-slate-400"
-                      }`}
-                    >
-                      {subject.count}
-                    </span>
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-        </div>
-      ))}
-    </nav>
+              <ul className="mt-1 flex flex-col gap-1">
+                {track.subjects.map((subject) => {
+                  const href = `/${track.slug}/${subject.slug}`;
+                  const isActive =
+                    pathname === href || pathname.startsWith(`${href}/`);
+
+                  return (
+                    <li key={subject.slug}>
+                      <Link
+                        href={href}
+                        onClick={onNavigate}
+                        className={`flex items-center justify-between rounded-sm border px-3 py-2 text-[13px] leading-[18px] transition-colors duration-100 ease-out ${
+                          isActive
+                            ? "border-[var(--hairline-strong)] bg-[var(--surface-elevated)] font-medium text-[var(--ink)]"
+                            : "border-transparent font-normal text-[var(--ink-muted)] hover:border-[var(--hairline)] hover:bg-[var(--surface-elevated)] hover:text-[var(--ink)]"
+                        }`}
+                      >
+                        <span className="truncate">{subject.label}</span>
+                        <span
+                          className={`ml-2 shrink-0 font-mono text-[11px] leading-[14px] tracking-[0.06em] tabular-nums ${
+                            isActive
+                              ? "text-[var(--ink)]"
+                              : "text-[var(--ink-subtle)]"
+                          }`}
+                        >
+                          {String(subject.count).padStart(2, "0")}
+                        </span>
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          ))}
+        </nav>
+      </div>
+
+      {/* Archive Footer */}
+      <div className="flex flex-col gap-1 border-t border-[var(--hairline)] px-6 py-5">
+        <span className="font-mono text-[11px] leading-[14px] font-medium tracking-[0.08em] text-[var(--ink-muted)] uppercase">
+          ARCHIVE STATUS
+        </span>
+        <span className="text-[13px] leading-[20px] text-[var(--ink)] tabular-nums">
+          {totalCards} {totalCards === 1 ? "card" : "cards"} indexed
+        </span>
+      </div>
+    </div>
   );
 }
 
@@ -134,13 +173,14 @@ export function AppShell({ tracks, children }: AppShellProps) {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
   const breadcrumbs = resolveBreadcrumbs(pathname, tracks);
+  const totalCards = tracks.reduce((sum, track) => sum + track.totalCount, 0);
 
   return (
-    <div className="min-h-screen bg-[#FAFAF8] text-[#1C1917] dark:bg-[#0F172A] dark:text-[#F1F5F9]">
+    <div className="min-h-screen bg-[var(--canvas)] text-[var(--ink)]">
       {/* Mobile Drawer Backdrop */}
       {mobileOpen ? (
         <div
-          className="fixed inset-0 z-40 bg-black/40 backdrop-blur-[1px] lg:hidden"
+          className="fixed inset-0 z-40 bg-black/70 lg:hidden"
           onClick={() => setMobileOpen(false)}
           aria-hidden="true"
         />
@@ -149,87 +189,80 @@ export function AppShell({ tracks, children }: AppShellProps) {
       {/* Mobile Slide-Over Sidebar */}
       <aside
         aria-label="Mobile navigation"
-        className={`fixed inset-y-0 left-0 z-50 w-72 transform border-r border-[#E7E5E4] bg-[#FAFAF8] p-5 transition-transform duration-200 ease-out dark:border-slate-800 dark:bg-[#0F172A] lg:hidden ${
+        className={`fixed inset-y-0 left-0 z-50 w-64 transform border-r border-[var(--hairline)] bg-[var(--surface)] transition-transform duration-150 ease-out lg:hidden ${
           mobileOpen ? "translate-x-0" : "-translate-x-full"
         }`}
       >
-        <div className="mb-6 flex items-center justify-between">
+        <div className="flex h-14 items-center justify-between border-b border-[var(--hairline)] px-4">
           <Link
             href="/"
             onClick={() => setMobileOpen(false)}
-            className="flex items-center gap-2 font-semibold tracking-tight text-[#1C1917] dark:text-slate-100"
+            className="font-serif text-2xl font-normal tracking-[-0.01em] text-[var(--ink)]"
           >
-            <BookOpen
-              className="h-5 w-5 text-[#0F766E] dark:text-teal-400"
-              aria-hidden="true"
-            />
-            <span>StudyOS</span>
+            StudyOS
           </Link>
           <button
             type="button"
             onClick={() => setMobileOpen(false)}
             aria-label="Close navigation menu"
-            className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[#57534E] hover:bg-[#F5F5F4] dark:text-slate-400 dark:hover:bg-slate-800"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-sm border border-[var(--hairline)] bg-[var(--surface)] text-[var(--ink-muted)] transition-colors duration-100 ease-out hover:border-[var(--hairline-strong)] hover:bg-[var(--surface-hover)] hover:text-[var(--ink)]"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
 
-        <SidebarNav
-          tracks={tracks}
-          pathname={pathname}
-          onNavigate={() => setMobileOpen(false)}
-        />
+        <div className="h-[calc(100vh-3.5rem)] overflow-y-auto">
+          <SidebarContent
+            tracks={tracks}
+            pathname={pathname}
+            totalCards={totalCards}
+            onNavigate={() => setMobileOpen(false)}
+          />
+        </div>
       </aside>
 
       <div className="flex min-h-screen">
-        {/* Desktop Sidebar */}
-        <aside className="hidden w-72 shrink-0 border-r border-[#E7E5E4] bg-[#FAFAF8] lg:flex lg:flex-col dark:border-slate-800 dark:bg-[#0F172A]">
-          <div className="sticky top-0 flex h-screen flex-col overflow-y-auto px-5 py-6">
-            <Link
-              href="/"
-              className="mb-8 flex items-center gap-2.5 px-2 font-semibold tracking-tight text-[#1C1917] dark:text-slate-100"
-            >
-              <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-[#0F766E] text-white dark:bg-teal-500 dark:text-slate-950">
-                <BookOpen className="h-4 w-4" aria-hidden="true" />
-              </span>
-              <span className="text-base">StudyOS</span>
-            </Link>
-
-            <SidebarNav tracks={tracks} pathname={pathname} />
+        {/* Desktop 240px Left Rail Sidebar */}
+        <aside className="hidden w-60 shrink-0 border-r border-[var(--hairline)] bg-[var(--surface)] lg:block">
+          <div className="sticky top-0 h-screen overflow-y-auto">
+            <SidebarContent
+              tracks={tracks}
+              pathname={pathname}
+              totalCards={totalCards}
+            />
           </div>
         </aside>
 
-        {/* Main Column */}
-        <div className="flex min-w-0 flex-1 flex-col">
-          <header className="sticky top-0 z-30 border-b border-[#E7E5E4] bg-[#FAFAF8]/90 backdrop-blur-sm dark:border-slate-800 dark:bg-[#0F172A]/90">
-            <div className="mx-auto flex h-14 max-w-5xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+        {/* Fluid Main Column */}
+        <div className="flex min-w-0 flex-1 flex-col bg-[var(--canvas)]">
+          <header className="sticky top-0 z-30 h-14 border-b border-[var(--hairline)] bg-[var(--surface)]">
+            <div className="flex h-full items-center justify-between gap-4 px-4 sm:px-6 lg:px-12">
               <div className="flex min-w-0 items-center gap-3">
                 <button
                   type="button"
                   onClick={() => setMobileOpen(true)}
                   aria-label="Open navigation menu"
-                  className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#E7E5E4] bg-white text-[#57534E] hover:text-[#1C1917] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 lg:hidden"
+                  className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-sm border border-[var(--hairline)] bg-[var(--surface)] text-[var(--ink-muted)] transition-colors duration-100 ease-out hover:border-[var(--hairline-strong)] hover:bg-[var(--surface-hover)] hover:text-[var(--ink)] lg:hidden"
                 >
                   <Menu className="h-4 w-4" aria-hidden="true" />
                 </button>
 
                 <Link
                   href="/"
-                  className="font-semibold tracking-tight text-[#1C1917] dark:text-slate-100 lg:hidden"
+                  className="font-serif text-xl font-normal tracking-[-0.01em] text-[var(--ink)] lg:hidden"
                 >
                   StudyOS
                 </Link>
 
                 <nav
                   aria-label="Breadcrumb"
-                  className="hidden min-w-0 items-center gap-1.5 text-sm text-[#78716C] sm:flex dark:text-slate-400"
+                  className="hidden min-w-0 items-center gap-1.5 font-mono text-[11px] leading-[14px] font-medium tracking-[0.08em] text-[var(--ink-muted)] uppercase sm:flex"
                 >
                   <Link
                     href="/"
-                    className="font-medium text-[#44403C] hover:text-[#0F766E] dark:text-slate-300 dark:hover:text-teal-300"
+                    className="transition-colors duration-100 ease-out hover:text-[var(--ink)]"
                   >
-                    StudyOS
+                    STUDYOS
                   </Link>
                   {breadcrumbs.map((crumb, index) => (
                     <span
@@ -237,18 +270,18 @@ export function AppShell({ tracks, children }: AppShellProps) {
                       className="flex min-w-0 items-center gap-1.5"
                     >
                       <ChevronRight
-                        className="h-3.5 w-3.5 shrink-0 text-[#A8A29E] dark:text-slate-600"
+                        className="h-3 w-3 shrink-0 text-[var(--ink-subtle)]"
                         aria-hidden="true"
                       />
                       {crumb.href ? (
                         <Link
                           href={crumb.href}
-                          className="truncate hover:text-[#0F766E] dark:hover:text-teal-300"
+                          className="truncate transition-colors duration-100 ease-out hover:text-[var(--ink)]"
                         >
                           {crumb.label}
                         </Link>
                       ) : (
-                        <span className="truncate font-medium text-[#1C1917] dark:text-slate-100">
+                        <span className="truncate text-[var(--ink)] tabular-nums">
                           {crumb.label}
                         </span>
                       )}
@@ -261,7 +294,7 @@ export function AppShell({ tracks, children }: AppShellProps) {
             </div>
           </header>
 
-          <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-8 sm:px-6 lg:px-8 lg:py-10">
+          <main className="w-full flex-1 px-6 py-8 lg:px-12 lg:py-12">
             {children}
           </main>
         </div>

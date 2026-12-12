@@ -1,4 +1,4 @@
-import { AlertTriangle, CheckCircle2, Lightbulb, BookMarked } from "lucide-react";
+import { AlertTriangle } from "lucide-react";
 import type { StudyItem } from "@/lib/schema";
 import { MarkdownRenderer } from "@/components/MarkdownRenderer";
 
@@ -6,120 +6,159 @@ interface StudyCardProps {
   item: StudyItem;
 }
 
-const ITEM_TYPE_STYLES: Record<
-  StudyItem["itemType"],
-  { label: string; className: string }
-> = {
-  mcq: {
-    label: "MCQ",
-    className:
-      "border-[#0F766E]/25 bg-[#0F766E]/10 text-[#0F766E] dark:border-teal-400/30 dark:bg-teal-400/15 dark:text-teal-300",
-  },
-  written: {
-    label: "WRITTEN",
-    className:
-      "border-amber-700/25 bg-amber-50 text-amber-800 dark:border-amber-400/30 dark:bg-amber-400/10 dark:text-amber-300",
-  },
-  concept: {
-    label: "CONCEPT",
-    className:
-      "border-sky-700/25 bg-sky-50 text-sky-800 dark:border-sky-400/30 dark:bg-sky-400/10 dark:text-sky-300",
-  },
-};
+function parseOptionLabel(option: string, index: number): {
+  letter: string;
+  text: string;
+} {
+  const match = option.match(/^\(([a-zA-Z])\)\s+(.+)$/);
+  if (match) {
+    return {
+      letter: `${match[1].toUpperCase()}.`,
+      text: match[2],
+    };
+  }
+
+  return {
+    letter: `${String.fromCharCode(65 + index)}.`,
+    text: option,
+  };
+}
 
 export function StudyCard({ item }: StudyCardProps) {
-  const typeMeta = ITEM_TYPE_STYLES[item.itemType];
-
   return (
-    <article className="rounded-2xl border border-[#E7E5E4] bg-white shadow-xs dark:border-slate-800 dark:bg-[#1E293B]">
-      {/* Header Metadata */}
-      <header className="border-b border-[#E7E5E4] px-6 py-6 sm:px-8 dark:border-slate-800">
-        <div className="mb-3 flex flex-wrap items-center gap-2">
-          <span className="inline-flex items-center rounded-md border border-[#E7E5E4] bg-[#FAFAF8] px-2.5 py-0.5 font-mono text-xs font-medium text-[#1C1917] dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200">
-            {item.id}
-          </span>
+    <article className="flex flex-col gap-8">
+      {/* Top Metadata Strip + Conditional Crimson Book Errata Banner */}
+      <header className="flex flex-col gap-5">
+        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[var(--hairline)] pb-4">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="font-mono text-[12px] leading-[16px] font-medium tracking-[0.06em] text-[var(--ink)] uppercase tabular-nums">
+              {item.id}
+            </span>
 
-          <span
-            className={`inline-flex items-center rounded-md border px-2 py-0.5 font-mono text-xs font-semibold ${typeMeta.className}`}
-          >
-            {typeMeta.label}
-          </span>
+            <span
+              className="font-mono text-[11px] text-[var(--ink-subtle)]"
+              aria-hidden="true"
+            >
+              /
+            </span>
 
-          <span className="inline-flex items-center rounded-md border border-[#E7E5E4] px-2 py-0.5 font-mono text-xs text-[#78716C] dark:border-slate-700 dark:text-slate-400">
-            v{item.version}
-          </span>
+            <span className="inline-flex items-center rounded-sm border border-[var(--hairline)] bg-[var(--surface-elevated)] px-2 py-0.5 font-mono text-[11px] leading-[14px] font-medium tracking-[0.08em] text-[var(--ink)] uppercase">
+              {item.itemType}
+            </span>
+
+            <span className="inline-flex items-center rounded-sm border border-[var(--hairline)] bg-[var(--surface)] px-2 py-0.5 font-mono text-[11px] leading-[14px] font-medium tracking-[0.08em] text-[var(--ink-muted)] uppercase tabular-nums">
+              v{item.version}
+            </span>
+          </div>
 
           {item.sourcePage ? (
-            <span className="inline-flex items-center gap-1 rounded-md bg-[#F5F5F4] px-2.5 py-0.5 text-xs text-[#57534E] dark:bg-slate-800 dark:text-slate-300">
-              <BookMarked className="h-3 w-3 shrink-0" aria-hidden="true" />
-              <span>{item.sourcePage}</span>
-            </span>
-          ) : null}
-
-          {item.hasErrata ? (
-            <span className="inline-flex items-center gap-1 rounded-md border border-red-300 bg-red-50 px-2.5 py-0.5 text-xs font-semibold text-red-700 dark:border-red-500/40 dark:bg-red-500/15 dark:text-red-300">
-              <AlertTriangle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              <span>Book Errata</span>
+            <span className="font-mono text-[11px] leading-[14px] font-medium tracking-[0.08em] text-[var(--ink-muted)] uppercase tabular-nums">
+              SOURCE: {item.sourcePage}
             </span>
           ) : null}
         </div>
 
-        <h1 className="text-2xl font-bold tracking-tight text-[#1C1917] sm:text-[1.75rem] dark:text-slate-50">
-          {item.title}
-        </h1>
-
-        <p className="mt-1.5 text-sm text-[#78716C] dark:text-slate-400">
-          {item.trackLabel} &middot; {item.subjectLabel} &middot; {item.topic}
-        </p>
-
-        {item.hasErrata && item.errataNote ? (
-          <div className="mt-4 rounded-xl border border-red-200 bg-red-50/80 px-4 py-3 text-sm text-red-900 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-200">
-            <p className="font-semibold">Errata Note</p>
-            <p className="mt-0.5 leading-6">{item.errataNote}</p>
+        {/* Exclusive Crimson Signal: BOOK ERRATA Alert Strip */}
+        {item.hasErrata ? (
+          <div
+            role="alert"
+            className="flex flex-col gap-3 rounded-none border border-[var(--errata)] bg-[var(--errata-surface)] p-4 sm:flex-row sm:items-center"
+          >
+            <span className="inline-flex shrink-0 self-start items-center gap-1.5 rounded-sm bg-[var(--errata)] px-2 py-1 font-mono text-[11px] leading-[14px] font-medium tracking-[0.08em] text-[var(--errata-fg)] uppercase sm:self-center">
+              <AlertTriangle
+                className="h-3.5 w-3.5 shrink-0"
+                aria-hidden="true"
+              />
+              <span>BOOK ERRATA</span>
+            </span>
+            <p className="text-[13px] leading-[20px] text-pretty text-[var(--errata-ink)]">
+              {item.errataNote ??
+                "Printed source answer key contains a verified discrepancy. Refer to the verified answer below."}
+            </p>
           </div>
         ) : null}
+
+        {/* Editorial Question Headline */}
+        <div className="flex flex-col gap-3 pt-1">
+          <p className="font-mono text-[11px] leading-[14px] font-medium tracking-[0.08em] text-[var(--ink-muted)] uppercase">
+            {item.trackLabel} &middot; {item.subjectLabel} &middot; {item.topic}
+          </p>
+
+          <h1 className="font-serif text-3xl leading-[1.15] font-normal tracking-[-0.015em] text-balance text-[var(--ink)] sm:text-[38px]">
+            {item.title}
+          </h1>
+        </div>
       </header>
 
-      {/* MCQ Options Strip */}
+      {/* Crisp 2x2 Monochrome MCQ Answer Grid */}
       {item.itemType === "mcq" && item.options && item.options.length > 0 ? (
         <section
           aria-label="Multiple choice options"
-          className="border-b border-[#E7E5E4] bg-[#FAFAF8]/70 px-6 py-5 sm:px-8 dark:border-slate-800 dark:bg-slate-900/40"
+          className="flex flex-col gap-2.5"
         >
-          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-            <span className="text-xs font-semibold text-[#57534E] dark:text-slate-400">
-              Answer Choices
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="font-mono text-[11px] leading-[14px] font-medium tracking-[0.08em] text-[var(--ink-muted)] uppercase">
+              ANSWER CHOICES
             </span>
             {item.verifiedAnswer ? (
-              <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#0F766E] dark:text-teal-300">
-                <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Verified: {item.verifiedAnswer}</span>
+              <span className="font-mono text-[11px] leading-[14px] font-medium tracking-[0.08em] text-[var(--ink-muted)] uppercase">
+                VERIFIED: {item.verifiedAnswer}
               </span>
             ) : null}
           </div>
 
-          <div className="grid gap-2.5 sm:grid-cols-2">
-            {item.options.map((option) => {
+          <div className="grid grid-cols-1 gap-px border border-[var(--hairline)] bg-[var(--hairline)] sm:grid-cols-2">
+            {item.options.map((option, index) => {
+              const { letter, text } = parseOptionLabel(option, index);
               const isVerified =
                 Boolean(item.verifiedAnswer) &&
                 option.trim() === item.verifiedAnswer?.trim();
+              const isErroneousPrintKey =
+                item.hasErrata &&
+                Boolean(item.bookAnswer) &&
+                !isVerified &&
+                option.trim() === item.bookAnswer?.trim();
 
               return (
                 <div
                   key={option}
-                  className={`flex items-center justify-between rounded-xl border px-4 py-2.5 text-sm transition-colors ${
+                  className={`flex flex-col justify-between gap-4 p-5 transition-colors duration-100 ease-out ${
                     isVerified
-                      ? "border-[#0F766E] bg-[#0F766E]/10 font-semibold text-[#0F766E] dark:border-teal-400 dark:bg-teal-400/15 dark:text-teal-200"
-                      : "border-[#E7E5E4] bg-white text-[#44403C] dark:border-slate-700 dark:bg-slate-800/70 dark:text-slate-300"
+                      ? "bg-[var(--surface-hover)] ring-1 ring-[var(--ink)] ring-inset"
+                      : "bg-[var(--surface)]"
                   }`}
                 >
-                  <span>{option}</span>
-                  {isVerified ? (
-                    <CheckCircle2
-                      className="ml-2 h-4 w-4 shrink-0 text-[#0F766E] dark:text-teal-300"
-                      aria-hidden="true"
-                    />
-                  ) : null}
+                  <div className="flex items-center justify-between gap-2">
+                    <span
+                      className={`font-mono text-[12px] leading-[16px] font-medium tracking-[0.06em] tabular-nums ${
+                        isVerified
+                          ? "text-[var(--ink)]"
+                          : "text-[var(--ink-muted)]"
+                      }`}
+                    >
+                      {letter}
+                    </span>
+
+                    {isVerified ? (
+                      <span className="rounded-sm bg-[var(--primary-bg)] px-1.5 py-0.5 font-mono text-[10px] leading-[14px] font-medium tracking-[0.08em] text-[var(--primary-fg)] uppercase">
+                        VERIFIED
+                      </span>
+                    ) : isErroneousPrintKey ? (
+                      <span className="font-mono text-[10px] leading-[14px] font-medium tracking-[0.08em] text-[var(--ink-subtle)] uppercase">
+                        PRINT KEY
+                      </span>
+                    ) : null}
+                  </div>
+
+                  <p
+                    className={`text-sm leading-[22px] ${
+                      isVerified
+                        ? "font-medium text-[var(--ink)]"
+                        : "font-normal text-[var(--ink-muted)]"
+                    }`}
+                  >
+                    {text}
+                  </p>
                 </div>
               );
             })}
@@ -127,36 +166,36 @@ export function StudyCard({ item }: StudyCardProps) {
         </section>
       ) : null}
 
-      {/* Main Study Body */}
-      <div className="px-6 py-6 sm:px-8 sm:py-7">
+      {/* Main Journal Study Body */}
+      <div className="border-t border-[var(--hairline)] pt-6">
         <MarkdownRenderer content={item.body} />
       </div>
 
-      {/* Memory Hook Callout */}
-      <footer className="border-t border-[#E7E5E4] px-6 py-5 sm:px-8 dark:border-slate-800">
-        <div className="rounded-xl border border-[#0F766E]/25 bg-[#0F766E]/[0.06] px-4 py-4 dark:border-teal-400/25 dark:bg-teal-400/10">
-          <div className="flex items-start gap-3">
-            <Lightbulb
-              className="mt-0.5 h-4 w-4 shrink-0 text-[#0F766E] dark:text-teal-300"
-              aria-hidden="true"
-            />
-            <div>
-              <p className="text-xs font-semibold text-[#0F766E] dark:text-teal-300">
-                Memory Hook
-              </p>
-              <p className="mt-1 text-sm leading-6 text-[#1C1917] dark:text-slate-100">
-                {item.memoryHook}
-              </p>
-            </div>
+      {/* Stark Monochrome Memory Hook Callout + Tags */}
+      <footer className="flex flex-col gap-5 pt-2">
+        <section
+          aria-label="Memory Hook"
+          className="rounded-none border border-[var(--hairline-strong)] bg-[var(--surface)] p-6"
+        >
+          <div className="mb-4 flex items-center justify-between gap-3 border-b border-[var(--hairline)] pb-2.5">
+            <h2 className="font-mono text-[12px] leading-[16px] font-medium tracking-[0.06em] text-[var(--ink)] uppercase">
+              MEMORY HOOK
+            </h2>
+            <span className="font-mono text-[11px] leading-[14px] font-medium tracking-[0.08em] text-[var(--ink-muted)] uppercase">
+              HIGH-YIELD TAKEAWAY
+            </span>
           </div>
-        </div>
+          <p className="text-base leading-[26px] text-pretty text-[var(--ink)]">
+            {item.memoryHook}
+          </p>
+        </section>
 
         {item.tags.length > 0 ? (
-          <div className="mt-4 flex flex-wrap gap-1.5">
+          <div className="flex flex-wrap gap-1.5">
             {item.tags.map((tag) => (
               <span
                 key={tag}
-                className="rounded-md bg-[#F5F5F4] px-2 py-0.5 font-mono text-[11px] text-[#78716C] dark:bg-slate-800 dark:text-slate-400"
+                className="rounded-sm border border-[var(--hairline)] bg-[var(--surface)] px-2 py-0.5 font-mono text-[11px] leading-[14px] tracking-[0.06em] text-[var(--ink-muted)]"
               >
                 #{tag}
               </span>

@@ -52,58 +52,64 @@ export default async function StudyCardPage({ params }: CardPageProps) {
       : null;
 
   return (
-    <div className="mx-auto max-w-3xl space-y-6">
-      <div className="flex items-center justify-between">
+    <div className="mx-auto flex w-full max-w-[740px] flex-col gap-8">
+      {/* Minimalist Reading Top Bar */}
+      <div className="flex items-center justify-between gap-4 border-b border-[var(--hairline)] pb-4">
         <Link
           href={`/${track}/${subject}`}
-          className="inline-flex items-center gap-1.5 text-sm font-medium text-[#57534E] transition-colors hover:text-[#0F766E] dark:text-slate-400 dark:hover:text-teal-300"
+          className="inline-flex items-center gap-2 font-mono text-[12px] leading-[16px] font-medium tracking-[0.06em] text-[var(--ink-muted)] uppercase transition-colors duration-100 ease-out hover:text-[var(--ink)]"
         >
-          <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-          <span>Back to {item.subjectLabel}</span>
+          <ArrowLeft className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+          <span>BACK TO {item.subjectLabel}</span>
         </Link>
-        <span className="font-mono text-xs text-[#78716C] dark:text-slate-500">
-          {currentIndex + 1} / {siblings.length}
+        <span className="shrink-0 font-mono text-[11px] leading-[14px] font-medium tracking-[0.08em] text-[var(--ink-muted)] tabular-nums">
+          {String(currentIndex + 1).padStart(2, "0")} /{" "}
+          {String(siblings.length).padStart(2, "0")}
         </span>
       </div>
 
+      {/* Editorial Study Sheet */}
       <StudyCard item={item} />
 
+      {/* Sharp 0px Hairline Previous / Next Footer Bar */}
       {prevItem || nextItem ? (
         <nav
           aria-label="Previous and next study cards"
-          className="grid gap-3 pt-2 sm:grid-cols-2"
+          className="grid grid-cols-1 gap-px border border-[var(--hairline)] bg-[var(--hairline)] sm:grid-cols-2"
         >
           {prevItem ? (
             <Link
               href={`/${track}/${subject}/${prevItem.id}`}
-              className="group flex flex-col rounded-xl border border-[#E7E5E4] bg-white p-4 transition-colors hover:border-[#0F766E]/45 dark:border-slate-800 dark:bg-[#1E293B] dark:hover:border-teal-400/45"
+              className="group flex flex-col gap-1.5 bg-[var(--surface)] p-5 transition-colors duration-100 ease-out hover:bg-[var(--surface-hover)]"
             >
-              <span className="inline-flex items-center gap-1 text-xs text-[#78716C] dark:text-slate-400">
-                <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Previous</span>
+              <span className="inline-flex items-center gap-1.5 font-mono text-[11px] leading-[14px] font-medium tracking-[0.08em] text-[var(--ink-muted)] uppercase">
+                <ArrowLeft className="h-3 w-3" aria-hidden="true" />
+                <span>PREVIOUS CARD</span>
               </span>
-              <span className="mt-1 truncate text-sm font-semibold text-[#1C1917] group-hover:text-[#0F766E] dark:text-slate-100 dark:group-hover:text-teal-300">
+              <span className="truncate text-sm font-medium text-[var(--ink)]">
                 {prevItem.title}
               </span>
             </Link>
           ) : (
-            <div className="hidden sm:block" />
+            <div className="hidden bg-[var(--canvas)] sm:block" />
           )}
 
           {nextItem ? (
             <Link
               href={`/${track}/${subject}/${nextItem.id}`}
-              className="group flex flex-col items-end rounded-xl border border-[#E7E5E4] bg-white p-4 text-right transition-colors hover:border-[#0F766E]/45 dark:border-slate-800 dark:bg-[#1E293B] dark:hover:border-teal-400/45"
+              className="group flex flex-col items-end gap-1.5 bg-[var(--surface)] p-5 text-right transition-colors duration-100 ease-out hover:bg-[var(--surface-hover)]"
             >
-              <span className="inline-flex items-center gap-1 text-xs text-[#78716C] dark:text-slate-400">
-                <span>Next</span>
-                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              <span className="inline-flex items-center gap-1.5 font-mono text-[11px] leading-[14px] font-medium tracking-[0.08em] text-[var(--ink-muted)] uppercase">
+                <span>NEXT CARD</span>
+                <ArrowRight className="h-3 w-3" aria-hidden="true" />
               </span>
-              <span className="mt-1 w-full truncate text-sm font-semibold text-[#1C1917] group-hover:text-[#0F766E] dark:text-slate-100 dark:group-hover:text-teal-300">
+              <span className="w-full truncate text-sm font-medium text-[var(--ink)]">
                 {nextItem.title}
               </span>
             </Link>
-          ) : null}
+          ) : (
+            <div className="hidden bg-[var(--canvas)] sm:block" />
+          )}
         </nav>
       ) : null}
     </div>

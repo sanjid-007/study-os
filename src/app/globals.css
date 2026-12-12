@@ -5,37 +5,79 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme inline {
-  --font-sans: var(--font-plus-jakarta-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-instrument-serif), Georgia, serif;
+  --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
+}
+
+:root {
+  color-scheme: light;
+  --canvas: #ffffff;
+  --surface: #fafafa;
+  --surface-elevated: #f4f4f5;
+  --surface-hover: #f4f4f5;
+  --hairline: #e4e4e7;
+  --hairline-strong: #d4d4d8;
+  --ink: #09090b;
+  --ink-muted: #52525b;
+  --ink-subtle: #71717a;
+  --primary-bg: #09090b;
+  --primary-fg: #fafafa;
+  --errata: #dc2626;
+  --errata-fg: #ffffff;
+  --errata-surface: #fef2f2;
+  --errata-ink: #b91c1c;
+}
+
+html.dark {
+  color-scheme: dark;
+  --canvas: #000000;
+  --surface: #09090b;
+  --surface-elevated: #121215;
+  --surface-hover: #18181b;
+  --hairline: #27272a;
+  --hairline-strong: #3f3f46;
+  --ink: #fafafa;
+  --ink-muted: #a1a1aa;
+  --ink-subtle: #71717a;
+  --primary-bg: #fafafa;
+  --primary-fg: #09090b;
+  --errata: #dc2626;
+  --errata-fg: #ffffff;
+  --errata-surface: #1c0707;
+  --errata-ink: #fca5a5;
 }
 
 @layer base {
   html {
-    background-color: #fafaf8;
-    color: #1c1917;
+    background-color: var(--canvas);
+    color: var(--ink);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
 
-  html.dark {
-    background-color: #0f172a;
-    color: #f1f5f9;
-  }
-
   body {
     font-family: var(--font-sans);
-    background-color: inherit;
-    color: inherit;
+    background-color: var(--canvas);
+    color: var(--ink);
+  }
+
+  ::selection {
+    background-color: var(--primary-bg);
+    color: var(--primary-fg);
   }
 }
 
 .katex-display {
   overflow-x: auto;
   overflow-y: hidden;
-  padding: 0.75rem 0.25rem;
-  margin: 1rem 0;
+  padding: 1.25rem 1.5rem;
+  margin: 1.5rem 0;
+  background-color: var(--surface-elevated);
+  border: 1px solid var(--hairline);
 }
 
 .katex {
-  font-size: 1.04em;
+  font-size: 1.03em;
+  color: var(--ink);
 }
