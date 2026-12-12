@@ -1,27 +1,11 @@
+import Link from "next/link";
 import { AlertTriangle } from "lucide-react";
 import type { StudyItem } from "@/lib/schema";
 import { MarkdownRenderer } from "@/components/MarkdownRenderer";
+import { McqOptionsGrid } from "@/components/McqOptionsGrid";
 
 interface StudyCardProps {
   item: StudyItem;
-}
-
-function parseOptionLabel(option: string, index: number): {
-  letter: string;
-  text: string;
-} {
-  const match = option.match(/^\(([a-zA-Z])\)\s+(.+)$/);
-  if (match) {
-    return {
-      letter: `${match[1].toUpperCase()}.`,
-      text: match[2],
-    };
-  }
-
-  return {
-    letter: `${String.fromCharCode(65 + index)}.`,
-    text: option,
-  };
 }
 
 export function StudyCard({ item }: StudyCardProps) {
@@ -49,6 +33,17 @@ export function StudyCard({ item }: StudyCardProps) {
             <span className="inline-flex items-center rounded-sm border border-[var(--hairline)] bg-[var(--surface)] px-2 py-0.5 font-mono text-[11px] leading-[14px] font-medium tracking-[0.08em] text-[var(--ink-muted)] uppercase tabular-nums">
               v{item.version}
             </span>
+
+            {item.examSlug && item.examInstitute ? (
+              <Link
+                href={`/exams/${item.examSlug}`}
+                className="inline-flex items-center rounded-sm border border-[var(--hairline)] bg-[var(--surface)] px-2 py-0.5 font-mono text-[11px] leading-[14px] font-medium tracking-[0.08em] text-[var(--ink)] uppercase tabular-nums transition-colors duration-100 ease-out hover:border-[var(--hairline-strong)] hover:bg-[var(--surface-hover)]"
+              >
+                {item.examInstitute}
+                {item.examYear ? ` ${item.examYear}` : ""}
+                {item.examAuthority ? ` \u00b7 ${item.examAuthority}` : ""}
+              </Link>
+            ) : null}
           </div>
 
           {item.sourcePage ? (
@@ -90,80 +85,14 @@ export function StudyCard({ item }: StudyCardProps) {
         </div>
       </header>
 
-      {/* Crisp 2x2 Monochrome MCQ Answer Grid */}
+      {/* Interactive 2x2 Monochrome MCQ Answer Grid */}
       {item.itemType === "mcq" && item.options && item.options.length > 0 ? (
-        <section
-          aria-label="Multiple choice options"
-          className="flex flex-col gap-2.5"
-        >
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="font-mono text-[11px] leading-[14px] font-medium tracking-[0.08em] text-[var(--ink-muted)] uppercase">
-              ANSWER CHOICES
-            </span>
-            {item.verifiedAnswer ? (
-              <span className="font-mono text-[11px] leading-[14px] font-medium tracking-[0.08em] text-[var(--ink-muted)] uppercase">
-                VERIFIED: {item.verifiedAnswer}
-              </span>
-            ) : null}
-          </div>
-
-          <div className="grid grid-cols-1 gap-px border border-[var(--hairline)] bg-[var(--hairline)] sm:grid-cols-2">
-            {item.options.map((option, index) => {
-              const { letter, text } = parseOptionLabel(option, index);
-              const isVerified =
-                Boolean(item.verifiedAnswer) &&
-                option.trim() === item.verifiedAnswer?.trim();
-              const isErroneousPrintKey =
-                item.hasErrata &&
-                Boolean(item.bookAnswer) &&
-                !isVerified &&
-                option.trim() === item.bookAnswer?.trim();
-
-              return (
-                <div
-                  key={option}
-                  className={`flex flex-col justify-between gap-4 p-5 transition-colors duration-100 ease-out ${
-                    isVerified
-                      ? "bg-[var(--surface-hover)] ring-1 ring-[var(--ink)] ring-inset"
-                      : "bg-[var(--surface)]"
-                  }`}
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <span
-                      className={`font-mono text-[12px] leading-[16px] font-medium tracking-[0.06em] tabular-nums ${
-                        isVerified
-                          ? "text-[var(--ink)]"
-                          : "text-[var(--ink-muted)]"
-                      }`}
-                    >
-                      {letter}
-                    </span>
-
-                    {isVerified ? (
-                      <span className="rounded-sm bg-[var(--primary-bg)] px-1.5 py-0.5 font-mono text-[10px] leading-[14px] font-medium tracking-[0.08em] text-[var(--primary-fg)] uppercase">
-                        VERIFIED
-                      </span>
-                    ) : isErroneousPrintKey ? (
-                      <span className="font-mono text-[10px] leading-[14px] font-medium tracking-[0.08em] text-[var(--ink-subtle)] uppercase">
-                        PRINT KEY
-                      </span>
-                    ) : null}
-                  </div>
-
-                  <p
-                    className={`text-sm leading-[22px] ${
-                      isVerified
-                        ? "font-medium text-[var(--ink)]"
-                        : "font-normal text-[var(--ink-muted)]"
-                    }`}
-                  >
-                    {text}
-                  </p>
-                </div>
-              );
-            })}
-          </div>
-        </section>
+        <McqOptionsGrid
+          options={item.options}
+          verifiedAnswer={item.verifiedAnswer}
+          bookAnswer={item.bookAnswer}
+          hasErrata={item.hasErrata}
+        />
       ) : null}
 
       {/* Main Journal Study Body */}

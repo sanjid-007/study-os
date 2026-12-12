@@ -1,7 +1,12 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { Instrument_Serif, Geist, JetBrains_Mono } from "next/font/google";
-import { getNavigationTree } from "@/lib/content";
+import {
+  getExamPapers,
+  getFlaggedItems,
+  getNavigationTree,
+  getSearchIndex,
+} from "@/lib/content";
 import { AppShell } from "@/components/AppShell";
 import "./globals.css";
 
@@ -48,6 +53,9 @@ const themeInitScript = `
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   const tracks = getNavigationTree();
+  const papers = getExamPapers();
+  const searchIndex = getSearchIndex();
+  const flaggedCount = getFlaggedItems().length;
 
   return (
     <html
@@ -59,7 +67,14 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
       <body className="min-h-screen antialiased">
-        <AppShell tracks={tracks}>{children}</AppShell>
+        <AppShell
+          tracks={tracks}
+          papers={papers}
+          searchIndex={searchIndex}
+          flaggedCount={flaggedCount}
+        >
+          {children}
+        </AppShell>
       </body>
     </html>
   );

@@ -21,6 +21,17 @@ export const StudyItemFrontmatterSchema = z.object({
   memoryHook: z.string().trim().min(1, "memoryHook must be a non-empty string"),
   version: z.number().int().positive().default(1),
   tags: z.array(z.string().trim().min(1)).default([]),
+  category: z
+    .enum(["previous-year", "concept-note", "practice"])
+    .default("concept-note"),
+  examSlug: z.string().trim().min(1).optional(),
+  examInstitute: z.string().trim().min(1).optional(),
+  examPost: z.string().trim().min(1).optional(),
+  examYear: z.number().int().min(1990).max(2100).optional(),
+  examDate: z.string().trim().min(1).optional(),
+  examAuthority: z.string().trim().min(1).optional(),
+  questionOrder: z.number().int().positive().optional(),
+  inMistakeVault: z.boolean().default(false),
 });
 
 export type StudyItemFrontmatter = z.infer<typeof StudyItemFrontmatterSchema>;
@@ -42,4 +53,54 @@ export interface TrackSummary {
   label: string;
   totalCount: number;
   subjects: SubjectSummary[];
+}
+
+export interface ExamPaperSummary {
+  examSlug: string;
+  examInstitute: string;
+  examPost: string;
+  examYear: number;
+  examDate?: string;
+  examAuthority?: string;
+  track: string;
+  trackLabel: string;
+  questionCount: number;
+  errataCount: number;
+  firstCardHref: string;
+}
+
+export interface SearchIndexItem {
+  id: string;
+  title: string;
+  track: string;
+  trackLabel: string;
+  subject: string;
+  subjectLabel: string;
+  topic: string;
+  itemType: StudyItem["itemType"];
+  sourcePage?: string;
+  examSlug?: string;
+  examInstitute?: string;
+  examYear?: number;
+  hasErrata: boolean;
+  inMistakeVault: boolean;
+  tags: string[];
+  href: string;
+}
+
+export interface FlaggedCardSummary {
+  id: string;
+  title: string;
+  track: string;
+  trackLabel: string;
+  subject: string;
+  subjectLabel: string;
+  topic: string;
+  itemType: StudyItem["itemType"];
+  sourcePage?: string;
+  hasErrata: boolean;
+  errataNote?: string;
+  inMistakeVault: boolean;
+  memoryHook: string;
+  href: string;
 }

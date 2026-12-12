@@ -4,6 +4,9 @@ import { cache } from "react";
 import matter from "gray-matter";
 import {
   StudyItemFrontmatterSchema,
+  type ExamPaperSummary,
+  type FlaggedCardSummary,
+  type SearchIndexItem,
   type StudyItem,
   type SubjectSummary,
   type TrackSummary,
@@ -29,6 +32,38 @@ function collectMarkdownFiles(dirPath: string): string[] {
   }
 
   return files;
+}
+
+function sortPaperQuestions(a: StudyItem, b: StudyItem): number {
+  const orderA = a.questionOrder ?? Number.MAX_SAFE_INTEGER;
+  const orderB = b.questionOrder ?? Number.MAX_SAFE_INTEGER;
+  if (orderA !== orderB) {
+    return orderA - orderB;
+  }
+  return a.id.localeCompare(b.id);
+}
+
+function buildExamPaperSummary(
+  examSlug: string,
+  questions: StudyItem[]
+): ExamPaperSummary {
+  const sorted = [...questions].sort(sortPaperQuestions);
+  const first = sorted[0];
+  const errataCount = sorted.filter((q) => q.hasErrata).length;
+
+  return {
+    examSlug,
+    examInstitute: first.examInstitute ?? examSlug.toUpperCase(),
+    examPost: first.examPost ?? "Recruitment Examination",
+    examYear: first.examYear ?? 0,
+    examDate: first.examDate,
+    examAuthority: first.examAuthority,
+    track: first.track,
+    trackLabel: first.trackLabel,
+    questionCount: sorted.length,
+    errataCount,
+    firstCardHref: `/${first.track}/${first.subject}/${first.id}`,
+  };
 }
 
 export const getAllItems = cache((): StudyItem[] => {
@@ -129,3 +164,101 @@ export const getItemById = cache(
     return match ?? null;
   }
 );
+
+export const getExamPapers = cache((): ExamPaperSummary[] => {
+  const items = getAllItems();
+  const paperGroups = new Map<string, StudyItem[]>();
+
+  for (const item of items) {
+    if (item.category !== "previous-year" || !item.examSlug) {
+      continue;
+    }
+
+    const group = paperGroups.get(item.examSlug);
+    if (group) {
+      group.push(item);
+    } else {
+      paperGroups.set(item.examSlug, [item]);
+    }
+  }
+
+  const summaries: ExamPaperSummary[] = [];
+  for (const [examSlug, questions] of paperGroups.entries()) {
+    summaries.push(buildExamPaperSummary(examSlug, questions));
+  }
+
+  return summaries.sort((a, b) => {
+    if (b.examYear !== a.examYear) {
+      return b.examYear - a.examYear;
+    }
+    const dateCompare = (b.examDate ?? "").localeCompare(a.examDate ?? "");
+    if (dateCompare !== 0) {
+      return dateCompare;
+    }
+    return a.examInstitute.localeCompare(b.examInstitute);
+  });
+});
+
+export const getExamPaperBySlug = cache(
+  (
+    examSlug: string
+  ): { summary: ExamPaperSummary; items: StudyItem[] } | null => {
+    const matching = getAllItems()
+      .filter(
+        (item) =>
+          item.category === "previous-year" && item.examSlug === examSlug
+      )
+      .sort(sortPaperQuestions);
+
+    if (matching.length === 0) {
+      return null;
+    }
+
+    return {
+      summary: buildExamPaperSummary(examSlug, matching),
+      items: matching,
+    };
+  }
+);
+
+export const getSearchIndex = cache((): SearchIndexItem[] => {
+  return getAllItems().map((item) => ({
+    id: item.id,
+    title: item.title,
+    track: item.track,
+    trackLabel: item.trackLabel,
+    subject: item.subject,
+    subjectLabel: item.subjectLabel,
+    topic: item.topic,
+    itemType: item.itemType,
+    sourcePage: item.sourcePage,
+    examSlug: item.examSlug,
+    examInstitute: item.examInstitute,
+    examYear: item.examYear,
+    hasErrata: item.hasErrata,
+    inMistakeVault: item.inMistakeVault,
+    tags: item.tags,
+    href: `/${item.track}/${item.subject}/${item.id}`,
+  }));
+});
+
+export const getFlaggedItems = cache((): FlaggedCardSummary[] => {
+  return getAllItems()
+    .filter((item) => item.hasErrata || item.inMistakeVault)
+    .map((item) => ({
+      id: item.id,
+      title: item.title,
+      track: item.track,
+      trackLabel: item.trackLabel,
+      subject: item.subject,
+      subjectLabel: item.subjectLabel,
+      topic: item.topic,
+      itemType: item.itemType,
+      sourcePage: item.sourcePage,
+      hasErrata: item.hasErrata,
+      errataNote: item.errataNote,
+      inMistakeVault: item.inMistakeVault,
+      memoryHook: item.memoryHook,
+      href: `/${item.track}/${item.subject}/${item.id}`,
+    }));
+});

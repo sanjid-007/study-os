@@ -1,14 +1,22 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ChevronRight, Menu, X } from "lucide-react";
-import type { TrackSummary } from "@/lib/schema";
+import { ChevronRight, Menu, Search, X } from "lucide-react";
+import type {
+  ExamPaperSummary,
+  SearchIndexItem,
+  TrackSummary,
+} from "@/lib/schema";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { CommandPalette } from "@/components/CommandPalette";
 
 interface AppShellProps {
   tracks: TrackSummary[];
+  papers: ExamPaperSummary[];
+  searchIndex: SearchIndexItem[];
+  flaggedCount: number;
   children: ReactNode;
 }
 
@@ -19,11 +27,31 @@ interface BreadcrumbSegment {
 
 function resolveBreadcrumbs(
   pathname: string,
-  tracks: TrackSummary[]
+  tracks: TrackSummary[],
+  papers: ExamPaperSummary[]
 ): BreadcrumbSegment[] {
   const parts = pathname.split("/").filter(Boolean);
   if (parts.length === 0) {
     return [{ label: "OVERVIEW" }];
+  }
+
+  if (parts[0] === "exams") {
+    if (parts.length === 1) {
+      return [{ label: "PREVIOUS YEAR PAPERS" }];
+    }
+    const slug = parts[1];
+    const paper = papers.find((p) => p.examSlug === slug);
+    const paperLabel = paper
+      ? `${paper.examInstitute} ${paper.examYear}`.toUpperCase()
+      : slug.toUpperCase();
+    return [
+      { label: "PREVIOUS YEAR PAPERS", href: "/exams" },
+      { label: paperLabel },
+    ];
+  }
+
+  if (parts[0] === "mistake-vault") {
+    return [{ label: "MISTAKE VAULT" }];
   }
 
   const [trackSlug, subjectSlug, itemId] = parts;
@@ -57,14 +85,20 @@ function SidebarContent({
   tracks,
   pathname,
   totalCards,
+  paperCount,
+  flaggedCount,
   onNavigate,
 }: {
   tracks: TrackSummary[];
   pathname: string;
   totalCards: number;
+  paperCount: number;
+  flaggedCount: number;
   onNavigate?: () => void;
 }) {
   const isHome = pathname === "/";
+  const isExams = pathname === "/exams" || pathname.startsWith("/exams/");
+  const isVault = pathname === "/mistake-vault";
 
   return (
     <div className="flex h-full flex-col justify-between">
@@ -105,6 +139,60 @@ function SidebarContent({
             </Link>
           </div>
 
+          {/* Archive / Views Group */}
+          <div className="flex flex-col gap-1.5 border-t border-[var(--hairline)] pt-4">
+            <span className="px-3 font-mono text-[11px] leading-[14px] font-medium tracking-[0.08em] text-[var(--ink-muted)] uppercase">
+              ARCHIVE
+            </span>
+            <ul className="mt-1 flex flex-col gap-1">
+              <li>
+                <Link
+                  href="/exams"
+                  onClick={onNavigate}
+                  className={`flex items-center justify-between rounded-sm border px-3 py-2 text-[13px] leading-[18px] transition-colors duration-100 ease-out ${
+                    isExams
+                      ? "border-[var(--hairline-strong)] bg-[var(--surface-elevated)] font-medium text-[var(--ink)]"
+                      : "border-transparent font-normal text-[var(--ink-muted)] hover:border-[var(--hairline)] hover:bg-[var(--surface-elevated)] hover:text-[var(--ink)]"
+                  }`}
+                >
+                  <span className="truncate">Previous Year Papers</span>
+                  <span
+                    className={`ml-2 shrink-0 font-mono text-[11px] leading-[14px] tracking-[0.06em] tabular-nums ${
+                      isExams
+                        ? "text-[var(--ink)]"
+                        : "text-[var(--ink-subtle)]"
+                    }`}
+                  >
+                    {String(paperCount).padStart(2, "0")}
+                  </span>
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/mistake-vault"
+                  onClick={onNavigate}
+                  className={`flex items-center justify-between rounded-sm border px-3 py-2 text-[13px] leading-[18px] transition-colors duration-100 ease-out ${
+                    isVault
+                      ? "border-[var(--hairline-strong)] bg-[var(--surface-elevated)] font-medium text-[var(--ink)]"
+                      : "border-transparent font-normal text-[var(--ink-muted)] hover:border-[var(--hairline)] hover:bg-[var(--surface-elevated)] hover:text-[var(--ink)]"
+                  }`}
+                >
+                  <span className="truncate">Mistake Vault</span>
+                  <span
+                    className={`ml-2 shrink-0 font-mono text-[11px] leading-[14px] tracking-[0.06em] tabular-nums ${
+                      isVault
+                        ? "text-[var(--ink)]"
+                        : "text-[var(--ink-subtle)]"
+                    }`}
+                  >
+                    {String(flaggedCount).padStart(2, "0")}
+                  </span>
+                </Link>
+              </li>
+            </ul>
+          </div>
+
+          {/* Dynamic Tracks & Subjects */}
           {tracks.map((track, trackIndex) => (
             <div
               key={track.slug}
@@ -169,10 +257,45 @@ function SidebarContent({
   );
 }
 
-export function AppShell({ tracks, children }: AppShellProps) {
+export function AppShell({
+  tracks,
+  papers,
+  searchIndex,
+  flaggedCount,
+  children,
+}: AppShellProps) {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
-  const breadcrumbs = resolveBreadcrumbs(pathname, tracks);
+  const [searchOpen, setSearchOpen] = useState(false);
+
+  const handleCloseSearch = useCallback(() => {
+    setSearchOpen(false);
+  }, []);
+
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (
+        (event.metaKey || event.ctrlKey) &&
+        event.key.toLowerCase() === "k"
+      ) {
+        event.preventDefault();
+        setSearchOpen((prev) => !prev);
+      }
+    };
+
+    const handleCustomOpen = () => {
+      setSearchOpen(true);
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    window.addEventListener("studyos:open-search", handleCustomOpen);
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+      window.removeEventListener("studyos:open-search", handleCustomOpen);
+    };
+  }, []);
+
+  const breadcrumbs = resolveBreadcrumbs(pathname, tracks, papers);
   const totalCards = tracks.reduce((sum, track) => sum + track.totalCount, 0);
 
   return (
@@ -216,6 +339,8 @@ export function AppShell({ tracks, children }: AppShellProps) {
             tracks={tracks}
             pathname={pathname}
             totalCards={totalCards}
+            paperCount={papers.length}
+            flaggedCount={flaggedCount}
             onNavigate={() => setMobileOpen(false)}
           />
         </div>
@@ -229,6 +354,8 @@ export function AppShell({ tracks, children }: AppShellProps) {
               tracks={tracks}
               pathname={pathname}
               totalCards={totalCards}
+              paperCount={papers.length}
+              flaggedCount={flaggedCount}
             />
           </div>
         </aside>
@@ -290,7 +417,19 @@ export function AppShell({ tracks, children }: AppShellProps) {
                 </nav>
               </div>
 
-              <ThemeToggle />
+              <div className="flex shrink-0 items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setSearchOpen(true)}
+                  aria-label="Open quick jump search"
+                  title="Quick Jump (Cmd/Ctrl+K)"
+                  className="inline-flex h-8 items-center gap-2 rounded-sm border border-[var(--hairline)] bg-[var(--surface)] px-2.5 font-mono text-[11px] leading-[14px] font-medium tracking-[0.08em] text-[var(--ink-muted)] uppercase transition-colors duration-100 ease-out hover:border-[var(--hairline-strong)] hover:bg-[var(--surface-hover)] hover:text-[var(--ink)] focus-visible:outline focus-visible:outline-1 focus-visible:outline-[var(--ink)] focus-visible:outline-offset-2"
+                >
+                  <Search className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span className="hidden sm:inline">{"\u2318"}K</span>
+                </button>
+                <ThemeToggle />
+              </div>
             </div>
           </header>
 
@@ -299,6 +438,13 @@ export function AppShell({ tracks, children }: AppShellProps) {
           </main>
         </div>
       </div>
+
+      <CommandPalette
+        items={searchIndex}
+        papers={papers}
+        open={searchOpen}
+        onClose={handleCloseSearch}
+      />
     </div>
   );
 }

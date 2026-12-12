@@ -1,6 +1,7 @@
 import Link from "next/link";
-import { AlertTriangle, ArrowRight, Search } from "lucide-react";
+import { AlertTriangle, ArrowRight } from "lucide-react";
 import { getAllItems, getNavigationTree } from "@/lib/content";
+import { SearchTriggerButton } from "@/components/CommandPalette";
 
 export default function HomePage() {
   const tracks = getNavigationTree();
@@ -36,41 +37,33 @@ export default function HomePage() {
         </p>
       </header>
 
-      {/* Quick-Jump Trigger Bar (Placeholder until Milestone 2) */}
+      {/* Live Quick-Jump Trigger Bar */}
       <section aria-label="Quick Jump Search">
-        <button
-          type="button"
-          disabled
-          title="Command palette search coming in Milestone 2"
-          className="flex w-full cursor-not-allowed items-center justify-between gap-4 rounded-none border border-[var(--hairline)] bg-[var(--surface)] px-4 py-3.5 text-left opacity-85"
-        >
-          <span className="flex min-w-0 items-center gap-3">
-            <Search
-              className="h-4 w-4 shrink-0 text-[var(--ink-subtle)]"
-              aria-hidden="true"
-            />
-            <span className="truncate text-sm text-[var(--ink-muted)]">
-              Jump to study card ID, topic, or source page...
-            </span>
-          </span>
-          <kbd className="shrink-0 rounded-sm border border-[var(--hairline)] bg-[var(--surface-elevated)] px-2 py-1 font-mono text-[11px] leading-[14px] font-medium tracking-[0.08em] text-[var(--ink-muted)]">
-            {"\u2318"}K
-          </kbd>
-        </button>
+        <SearchTriggerButton />
       </section>
 
       {/* Architectural Hairline Grid of Exam Tracks */}
       <section aria-labelledby="tracks-heading" className="flex flex-col gap-4">
-        <div className="flex items-center justify-between">
-          <h2
-            id="tracks-heading"
-            className="font-mono text-[12px] leading-[16px] font-medium tracking-[0.06em] text-[var(--ink-muted)] uppercase"
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <h2
+              id="tracks-heading"
+              className="font-mono text-[12px] leading-[16px] font-medium tracking-[0.06em] text-[var(--ink-muted)] uppercase"
+            >
+              EXAM TRACKS
+            </h2>
+            <span className="font-mono text-[11px] leading-[14px] font-medium tracking-[0.08em] text-[var(--ink-subtle)] uppercase tabular-nums">
+              {String(tracks.length).padStart(2, "0")} ACTIVE
+            </span>
+          </div>
+
+          <Link
+            href="/exams"
+            className="inline-flex items-center gap-1.5 font-mono text-[11px] leading-[14px] font-medium tracking-[0.08em] text-[var(--ink)] uppercase transition-opacity duration-100 ease-out hover:opacity-75"
           >
-            EXAM TRACKS
-          </h2>
-          <span className="font-mono text-[11px] leading-[14px] font-medium tracking-[0.08em] text-[var(--ink-muted)] uppercase tabular-nums">
-            {String(tracks.length).padStart(2, "0")} ACTIVE
-          </span>
+            <span>Browse Previous Year Papers</span>
+            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+          </Link>
         </div>
 
         <div className="grid grid-cols-1 gap-px border border-[var(--hairline)] bg-[var(--hairline)] md:grid-cols-2">
