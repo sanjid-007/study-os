@@ -1,6 +1,15 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type PointerEvent as ReactPointerEvent,
+  type ReactNode,
+} from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ChevronRight, Menu, Search, X } from "lucide-react";
@@ -12,6 +21,65 @@ import type {
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { CommandPalette } from "@/components/CommandPalette";
 import { SidebarTree, type NavTreeNode } from "@/components/SidebarTree";
+
+const SIDEBAR_STORAGE_KEY = "study-os-sidebar-width";
+const DEFAULT_SIDEBAR_WIDTH = 260;
+const MIN_SIDEBAR_WIDTH = 220;
+const MAX_SIDEBAR_WIDTH = 440;
+
+function clampSidebarWidth(value: number): number {
+  return Math.min(MAX_SIDEBAR_WIDTH, Math.max(MIN_SIDEBAR_WIDTH, Math.round(value)));
+}
+
+let cachedSidebarWidth: number | null = null;
+const sidebarWidthListeners = new Set<() => void>();
+
+function readStoredSidebarWidth(): number {
+  if (cachedSidebarWidth !== null) {
+    return cachedSidebarWidth;
+  }
+  if (typeof window === "undefined") {
+    return DEFAULT_SIDEBAR_WIDTH;
+  }
+  try {
+    const raw = window.localStorage.getItem(SIDEBAR_STORAGE_KEY);
+    if (raw) {
+      const parsed = Number(raw);
+      if (Number.isFinite(parsed)) {
+        cachedSidebarWidth = clampSidebarWidth(parsed);
+        return cachedSidebarWidth;
+      }
+    }
+  } catch {
+    // Ignore storage access errors in restricted browsing modes
+  }
+  cachedSidebarWidth = DEFAULT_SIDEBAR_WIDTH;
+  return cachedSidebarWidth;
+}
+
+function updateSidebarWidth(nextWidth: number, persist: boolean) {
+  const clamped = clampSidebarWidth(nextWidth);
+  cachedSidebarWidth = clamped;
+  if (persist && typeof window !== "undefined") {
+    try {
+      window.localStorage.setItem(SIDEBAR_STORAGE_KEY, String(clamped));
+    } catch {
+      // Ignore storage access errors
+    }
+  }
+  sidebarWidthListeners.forEach((listener) => listener());
+}
+
+function subscribeSidebarWidth(listener: () => void): () => void {
+  sidebarWidthListeners.add(listener);
+  return () => {
+    sidebarWidthListeners.delete(listener);
+  };
+}
+
+function getServerSidebarWidth(): number {
+  return DEFAULT_SIDEBAR_WIDTH;
+}
 
 interface AppShellProps {
   tracks: TrackSummary[];
@@ -267,6 +335,16 @@ export function AppShell({
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
+  const [isResizing, setIsResizing] = useState(false);
+  const dragStartRef = useRef<{ startX: number; startWidth: number } | null>(
+    null
+  );
+
+  const sidebarWidth = useSyncExternalStore(
+    subscribeSidebarWidth,
+    readStoredSidebarWidth,
+    getServerSidebarWidth
+  );
 
   const handleCloseSearch = useCallback(() => {
     setSearchOpen(false);
@@ -294,6 +372,60 @@ export function AppShell({
       window.removeEventListener("studyos:open-search", handleCustomOpen);
     };
   }, []);
+
+  useEffect(() => {
+    if (!isResizing) {
+      return;
+    }
+
+    const previousUserSelect = document.body.style.userSelect;
+    const previousCursor = document.body.style.cursor;
+    document.body.style.userSelect = "none";
+    document.body.style.cursor = "col-resize";
+
+    const handlePointerMove = (event: PointerEvent) => {
+      const drag = dragStartRef.current;
+      if (!drag) return;
+      const delta = event.clientX - drag.startX;
+      updateSidebarWidth(drag.startWidth + delta, false);
+    };
+
+    const handlePointerUp = () => {
+      const drag = dragStartRef.current;
+      dragStartRef.current = null;
+      setIsResizing(false);
+      if (drag) {
+        updateSidebarWidth(readStoredSidebarWidth(), true);
+      }
+    };
+
+    window.addEventListener("pointermove", handlePointerMove);
+    window.addEventListener("pointerup", handlePointerUp);
+    window.addEventListener("pointercancel", handlePointerUp);
+
+    return () => {
+      document.body.style.userSelect = previousUserSelect;
+      document.body.style.cursor = previousCursor;
+      window.removeEventListener("pointermove", handlePointerMove);
+      window.removeEventListener("pointerup", handlePointerUp);
+      window.removeEventListener("pointercancel", handlePointerUp);
+    };
+  }, [isResizing]);
+
+  const handleResizePointerDown = (
+    event: ReactPointerEvent<HTMLDivElement>
+  ) => {
+    event.preventDefault();
+    dragStartRef.current = {
+      startX: event.clientX,
+      startWidth: sidebarWidth,
+    };
+    setIsResizing(true);
+  };
+
+  const handleResizeDoubleClick = () => {
+    updateSidebarWidth(DEFAULT_SIDEBAR_WIDTH, true);
+  };
 
   const navNodes = useMemo(
     () => buildNavTree(papers, tracks),
@@ -350,8 +482,11 @@ export function AppShell({
       </aside>
 
       <div className="flex min-h-screen">
-        {/* Desktop 240px Left Rail Sidebar */}
-        <aside className="hidden w-60 shrink-0 border-r border-[var(--hairline)] bg-[var(--surface)] lg:block">
+        {/* Desktop Resizable Left Rail Sidebar */}
+        <aside
+          style={{ width: sidebarWidth }}
+          className="relative hidden shrink-0 border-r border-[var(--hairline)] bg-[var(--surface)] lg:block"
+        >
           <div className="sticky top-0 h-screen overflow-y-auto">
             <SidebarContent
               navNodes={navNodes}
@@ -360,6 +495,22 @@ export function AppShell({
               flaggedCount={flaggedCount}
             />
           </div>
+
+          {/* Vertical Hairline Resize Handle */}
+          <div
+            role="separator"
+            aria-orientation="vertical"
+            aria-label="Resize sidebar"
+            aria-valuemin={MIN_SIDEBAR_WIDTH}
+            aria-valuemax={MAX_SIDEBAR_WIDTH}
+            aria-valuenow={sidebarWidth}
+            title="Drag to resize sidebar (double-click to reset)"
+            onPointerDown={handleResizePointerDown}
+            onDoubleClick={handleResizeDoubleClick}
+            className={`absolute top-0 right-0 z-20 h-full w-1.5 translate-x-1/2 cursor-col-resize transition-colors duration-100 ease-out hover:bg-[var(--hairline-strong)] ${
+              isResizing ? "bg-[var(--ink-subtle)]" : "bg-transparent"
+            }`}
+          />
         </aside>
 
         {/* Fluid Main Column */}

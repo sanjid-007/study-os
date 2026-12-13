@@ -91,6 +91,7 @@ function TreeNodeList({
               <button
                 type="button"
                 aria-expanded={isOpen}
+                title={node.label}
                 onClick={() => onToggle(node.id, isOpen)}
                 className={`flex w-full cursor-pointer items-center justify-between gap-2 rounded-sm border px-2.5 py-2 text-left transition-colors duration-100 ease-out ${
                   hasActiveChild
@@ -149,6 +150,7 @@ function TreeNodeList({
           <li key={node.id}>
             <Link
               href={node.href ?? "/"}
+              title={node.label}
               onClick={onNavigate}
               className={`flex items-center justify-between gap-2 rounded-sm border px-2.5 py-1.5 text-[12px] leading-[17px] transition-colors duration-100 ease-out ${
                 isActive
