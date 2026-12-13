@@ -109,10 +109,18 @@ function resolveBreadcrumbs(
       return [{ label: "PREVIOUS YEAR PAPERS" }];
     }
     const slug = parts[1];
+    const itemId = parts[2];
     const paper = papers.find((p) => p.examSlug === slug);
     const paperLabel = paper
       ? `${paper.examInstitute} ${paper.examYear}`.toUpperCase()
       : slug.toUpperCase();
+    if (itemId) {
+      return [
+        { label: "PREVIOUS YEAR PAPERS", href: "/exams" },
+        { label: paperLabel, href: `/exams/${slug}` },
+        { label: itemId.toUpperCase() },
+      ];
+    }
     return [
       { label: "PREVIOUS YEAR PAPERS", href: "/exams" },
       { label: paperLabel },

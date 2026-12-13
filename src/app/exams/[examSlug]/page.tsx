@@ -131,7 +131,7 @@ export default async function ExamPaperPage({ params }: ExamPaperPageProps) {
           <tbody className="divide-y divide-[var(--hairline)]">
             {items.map((item, idx) => {
               const qNum = item.questionOrder ?? idx + 1;
-              const href = `/${item.track}/${item.subject}/${item.id}`;
+              const href = `/exams/${summary.examSlug}/${item.id}`;
               return (
                 <tr
                   key={item.id}

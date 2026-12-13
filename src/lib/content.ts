@@ -62,7 +62,7 @@ function buildExamPaperSummary(
     trackLabel: first.trackLabel,
     questionCount: sorted.length,
     errataCount,
-    firstCardHref: `/${first.track}/${first.subject}/${first.id}`,
+    firstCardHref: `/exams/${examSlug}/${first.id}`,
   };
 }
 
