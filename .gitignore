@@ -1,7 +1,10 @@
 .ai/
-.agents/skills/
+.agents/skills/*
+!.agents/skills/studyos-sync/
+!.agents/skills/studyos-sync/**
 node_modules/
 .next/
 out/
 .env*.local
 *.tsbuildinfo
+.vercel
