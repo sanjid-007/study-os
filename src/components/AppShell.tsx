@@ -507,10 +507,14 @@ export function AppShell({
             title="Drag to resize sidebar (double-click to reset)"
             onPointerDown={handleResizePointerDown}
             onDoubleClick={handleResizeDoubleClick}
-            className={`absolute top-0 right-0 z-20 h-full w-1.5 translate-x-1/2 cursor-col-resize transition-colors duration-100 ease-out hover:bg-[var(--hairline-strong)] ${
-              isResizing ? "bg-[var(--ink-subtle)]" : "bg-transparent"
-            }`}
-          />
+            className="group absolute top-0 right-0 z-30 flex h-full w-3 translate-x-1/2 cursor-col-resize touch-none items-center justify-center"
+          >
+            <span
+              className={`h-full w-0.5 transition-colors duration-100 ease-out group-hover:bg-[var(--hairline-strong)] ${
+                isResizing ? "bg-[var(--ink-subtle)]" : "bg-transparent"
+              }`}
+            />
+          </div>
         </aside>
 
         {/* Fluid Main Column */}
