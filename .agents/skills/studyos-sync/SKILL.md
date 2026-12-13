@@ -27,6 +27,7 @@ Use this repository-specific skill whenever the user says they added new book pa
      5. Exam Tips, Shortcuts & Traps
      6. Punchy 1-2 sentence `memoryHook` in frontmatter
    - Strictly forbid `Compact IT`, any textbook/publisher name, or `sourcePage` anywhere in frontmatter or body.
+   - Default all government, bank, autonomous, and power-sector IT recruitment exam papers and technical notes to `track: govt-it-jobs` and `trackLabel: Govt IT Jobs` (stored under `content/govt-it-jobs/`).
    - Keep `hasErrata: false` (omit `errataNote`), set `inMistakeVault: true` only on genuinely tricky/high-trap concepts, and use clean UTF-8/ASCII punctuation (zero mojibake).
 2. Update `content/.ingestion-manifest.json` with every processed image's lowercase hex `sha256` entry and updated `lastRunAt` ISO timestamp.
 
