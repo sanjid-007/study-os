@@ -162,87 +162,83 @@ function buildNavTree(
   papers: ExamPaperSummary[],
   tracks: TrackSummary[]
 ): NavTreeNode[] {
-  const yearGroups = new Map<number, ExamPaperSummary[]>();
-  for (const paper of papers) {
-    const group = yearGroups.get(paper.examYear);
-    if (group) {
-      group.push(paper);
-    } else {
-      yearGroups.set(paper.examYear, [paper]);
-    }
-  }
+  return tracks.map((track) => {
+    const trackPapers = papers.filter((paper) => paper.track === track.slug);
+    const children: NavTreeNode[] = [];
 
-  const sortedYears = Array.from(yearGroups.keys()).sort((a, b) => b - a);
-  const yearBranchNodes: NavTreeNode[] = sortedYears.map((year) => {
-    const yearPapers = yearGroups.get(year) ?? [];
-    return {
-      id: `nav-exams-year-${year}`,
-      label: String(year),
-      count: yearPapers.length,
-      children: yearPapers.map((paper) => ({
-        id: `nav-exam-${paper.examSlug}`,
-        label: `${paper.examInstitute} \u2014 ${paper.examPost}`,
-        href: `/exams/${paper.examSlug}`,
-        count: paper.questionCount,
+    if (trackPapers.length > 0) {
+      const yearGroups = new Map<number, ExamPaperSummary[]>();
+      for (const paper of trackPapers) {
+        const group = yearGroups.get(paper.examYear);
+        if (group) {
+          group.push(paper);
+        } else {
+          yearGroups.set(paper.examYear, [paper]);
+        }
+      }
+
+      const sortedYears = Array.from(yearGroups.keys()).sort((a, b) => b - a);
+      const yearBranchNodes: NavTreeNode[] = sortedYears.map((year) => {
+        const yearPapers = yearGroups.get(year) ?? [];
+        return {
+          id: `nav-track-${track.slug}-year-${year}`,
+          label: String(year),
+          count: yearPapers.length,
+          children: yearPapers.map((paper) => ({
+            id: `nav-exam-${paper.examSlug}`,
+            label: `${paper.examInstitute} \u2014 ${paper.examPost}`,
+            href: `/exams/${paper.examSlug}`,
+            count: paper.questionCount,
+          })),
+        };
+      });
+
+      children.push({
+        id: `nav-track-${track.slug}-exams`,
+        label: "Previous Year Papers",
+        count: trackPapers.length,
+        children: yearBranchNodes,
+      });
+    }
+
+    children.push({
+      id: `nav-track-${track.slug}-topics`,
+      label: "Topics",
+      count: track.subjects.length,
+      children: track.subjects.map((subject) => ({
+        id: `nav-subject-${track.slug}-${subject.slug}`,
+        label: subject.label,
+        href: `/${track.slug}/${subject.slug}`,
+        count: subject.count,
       })),
+    });
+
+    return {
+      id: `nav-track-${track.slug}`,
+      label: track.label,
+      count: track.totalCount,
+      children,
     };
   });
-
-  const totalSubjects = tracks.reduce(
-    (sum, track) => sum + track.subjects.length,
-    0
-  );
-
-  const trackBranchNodes: NavTreeNode[] = tracks.map((track) => ({
-    id: `nav-track-${track.slug}`,
-    label: track.label,
-    count: track.totalCount,
-    children: track.subjects.map((subject) => ({
-      id: `nav-subject-${track.slug}-${subject.slug}`,
-      label: subject.label,
-      href: `/${track.slug}/${subject.slug}`,
-      count: subject.count,
-    })),
-  }));
-
-  return [
-    {
-      id: "nav-exams",
-      label: "Previous Year Papers",
-      count: papers.length,
-      children: [
-        {
-          id: "nav-exams-all",
-          label: "All Papers Directory",
-          href: "/exams",
-          count: papers.length,
-        },
-        ...yearBranchNodes,
-      ],
-    },
-    {
-      id: "nav-subjects",
-      label: "Study by Subject",
-      count: totalSubjects,
-      children: trackBranchNodes,
-    },
-  ];
 }
 
 function SidebarContent({
   navNodes,
   pathname,
   totalCards,
+  paperCount,
   flaggedCount,
   onNavigate,
 }: {
   navNodes: NavTreeNode[];
   pathname: string;
   totalCards: number;
+  paperCount: number;
   flaggedCount: number;
   onNavigate?: () => void;
 }) {
   const isHome = pathname === "/";
+  const isExamsDirectory = pathname === "/exams";
   const isVault = pathname === "/mistake-vault";
 
   return (
@@ -255,7 +251,7 @@ function SidebarContent({
             onClick={onNavigate}
             className="font-serif text-[28px] leading-[32px] font-normal tracking-[-0.01em] text-[var(--ink)] transition-opacity duration-100 ease-out hover:opacity-80"
           >
-            StudyOS
+            Chorui
           </Link>
           <span className="font-mono text-[11px] leading-[14px] font-medium tracking-[0.08em] text-[var(--ink-muted)] uppercase tabular-nums">
             ED. 2026
@@ -285,6 +281,27 @@ function SidebarContent({
             </Link>
 
             <Link
+              href="/exams"
+              onClick={onNavigate}
+              className={`flex items-center justify-between rounded-sm border px-2.5 py-2 text-[13px] leading-[18px] font-medium tracking-[0.01em] transition-colors duration-100 ease-out ${
+                isExamsDirectory
+                  ? "border-[var(--hairline-strong)] bg-[var(--surface-elevated)] text-[var(--ink)]"
+                  : "border-transparent text-[var(--ink-muted)] hover:border-[var(--hairline)] hover:bg-[var(--surface-elevated)] hover:text-[var(--ink)]"
+              }`}
+            >
+              <span>All Exam Papers</span>
+              <span
+                className={`font-mono text-[11px] tracking-[0.08em] tabular-nums ${
+                  isExamsDirectory
+                    ? "text-[var(--ink)]"
+                    : "text-[var(--ink-subtle)]"
+                }`}
+              >
+                {String(paperCount).padStart(2, "0")}
+              </span>
+            </Link>
+
+            <Link
               href="/mistake-vault"
               onClick={onNavigate}
               className={`flex items-center justify-between rounded-sm border px-2.5 py-2 text-[13px] leading-[18px] font-medium tracking-[0.01em] transition-colors duration-100 ease-out ${
@@ -306,10 +323,10 @@ function SidebarContent({
             </Link>
           </div>
 
-          {/* Recursive Collapsible Dropdown Tree */}
+          {/* Subject-First Recursive Collapsible Tree */}
           <div className="border-t border-[var(--hairline)] pt-4">
             <span className="mb-2 block px-2.5 font-mono text-[11px] leading-[14px] font-medium tracking-[0.08em] text-[var(--ink-muted)] uppercase">
-              LIBRARY
+              SUBJECTS
             </span>
             <SidebarTree
               nodes={navNodes}
@@ -466,7 +483,7 @@ export function AppShell({
             onClick={() => setMobileOpen(false)}
             className="font-serif text-2xl font-normal tracking-[-0.01em] text-[var(--ink)]"
           >
-            StudyOS
+            Chorui
           </Link>
           <button
             type="button"
@@ -483,6 +500,7 @@ export function AppShell({
             navNodes={navNodes}
             pathname={pathname}
             totalCards={totalCards}
+            paperCount={papers.length}
             flaggedCount={flaggedCount}
             onNavigate={() => setMobileOpen(false)}
           />
@@ -500,6 +518,7 @@ export function AppShell({
               navNodes={navNodes}
               pathname={pathname}
               totalCards={totalCards}
+              paperCount={papers.length}
               flaggedCount={flaggedCount}
             />
           </div>
@@ -543,7 +562,7 @@ export function AppShell({
                   href="/"
                   className="font-serif text-xl font-normal tracking-[-0.01em] text-[var(--ink)] lg:hidden"
                 >
-                  StudyOS
+                  Chorui
                 </Link>
 
                 <nav
@@ -554,7 +573,7 @@ export function AppShell({
                     href="/"
                     className="transition-colors duration-100 ease-out hover:text-[var(--ink)]"
                   >
-                    STUDYOS
+                    CHORUI
                   </Link>
                   {breadcrumbs.map((crumb, index) => (
                     <span

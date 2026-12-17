@@ -31,11 +31,11 @@ const jetBrainsMono = JetBrains_Mono({
 
 export const metadata: Metadata = {
   title: {
-    default: "StudyOS",
-    template: "%s \u00b7 StudyOS",
+    default: "Chorui \u2014 Complete Govt Job Study Archive",
+    template: "%s | Chorui",
   },
   description:
-    "Pure monochrome Swiss-editorial study archive for competitive technical and academic examination preparation.",
+    "Subject-first government job preparation archive with previous-year papers, topic drills, and plain-English solutions.",
 };
 
 const themeInitScript = `
