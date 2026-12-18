@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { StudyItem } from "@/lib/schema";
 import { splitStudyCardBody } from "@/lib/studyCardSplit";
+import { CopyButton } from "@/components/CopyButton";
 import { MarkdownRenderer } from "@/components/MarkdownRenderer";
 import { McqOptionsGrid } from "@/components/McqOptionsGrid";
 import { SolutionReveal } from "@/components/SolutionReveal";
@@ -9,11 +10,42 @@ interface StudyCardProps {
   item: StudyItem;
 }
 
+function formatMcqOption(option: string, index: number): string {
+  const match = option.match(/^\(([a-zA-Z])\)\s+(.+)$/);
+  if (match) {
+    return `${match[1].toUpperCase()}. ${match[2]}`;
+  }
+  return `${String.fromCharCode(65 + index)}. ${option}`;
+}
+
 export function StudyCard({ item }: StudyCardProps) {
   const { promptMarkdown, solutionMarkdown } = splitStudyCardBody(
     item.body,
     item.itemType
   );
+
+  const questionParts: string[] = [item.title];
+  if (promptMarkdown) {
+    questionParts.push(promptMarkdown.trim());
+  }
+  if (item.itemType === "mcq" && item.options && item.options.length > 0) {
+    questionParts.push(
+      item.options.map((opt, idx) => formatMcqOption(opt, idx)).join("\n")
+    );
+  }
+  const questionCopyText = questionParts.join("\n\n");
+
+  const solutionParts: string[] = [];
+  if (item.itemType === "mcq" && item.verifiedAnswer) {
+    solutionParts.push(`Verified Answer: ${item.verifiedAnswer}`);
+  }
+  if (solutionMarkdown.trim()) {
+    solutionParts.push(solutionMarkdown.trim());
+  }
+  if (item.memoryHook) {
+    solutionParts.push(`Memory Hook: ${item.memoryHook}`);
+  }
+  const solutionCopyText = solutionParts.join("\n\n");
 
   return (
     <article className="flex flex-col gap-8">
@@ -21,9 +53,15 @@ export function StudyCard({ item }: StudyCardProps) {
       <header className="flex flex-col gap-5">
         <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[var(--hairline)] pb-4">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="font-mono text-[12px] leading-[16px] font-medium tracking-[0.06em] text-[var(--ink)] uppercase tabular-nums">
-              {item.id}
-            </span>
+            <CopyButton
+              text={item.id}
+              label={item.id}
+              copiedLabel={item.id}
+              ariaLabel="Copy card ID"
+              title="Copy card ID"
+              variant="stealth"
+              className="-ml-1 tabular-nums"
+            />
 
             <span
               className="font-mono text-[11px] text-[var(--ink-subtle)]"
@@ -61,9 +99,19 @@ export function StudyCard({ item }: StudyCardProps) {
 
         {/* Editorial Question Headline */}
         <div className="flex flex-col gap-3 pt-1">
-          <p className="font-mono text-[11px] leading-[14px] font-medium tracking-[0.08em] text-[var(--ink-muted)] uppercase">
-            {item.trackLabel} &middot; {item.subjectLabel} &middot; {item.topic}
-          </p>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <p className="font-mono text-[11px] leading-[14px] font-medium tracking-[0.08em] text-[var(--ink-muted)] uppercase">
+              {item.trackLabel} &middot; {item.subjectLabel} &middot;{" "}
+              {item.topic}
+            </p>
+            <CopyButton
+              text={questionCopyText}
+              label="Copy Question"
+              ariaLabel="Copy question"
+              variant="subtle"
+              className="shrink-0"
+            />
+          </div>
 
           <h1 className="font-serif text-3xl leading-[1.15] font-normal tracking-[-0.015em] text-balance text-[var(--ink)] sm:text-[38px]">
             {item.title}
@@ -87,7 +135,10 @@ export function StudyCard({ item }: StudyCardProps) {
       ) : null}
 
       {/* Hidden-by-Default Solution, Explanation & Memory Hook */}
-      <SolutionReveal hasPrompt={Boolean(promptMarkdown)}>
+      <SolutionReveal
+        hasPrompt={Boolean(promptMarkdown)}
+        copyText={solutionCopyText}
+      >
         <MarkdownRenderer content={solutionMarkdown} />
 
         <section

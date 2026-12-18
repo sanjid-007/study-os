@@ -2,13 +2,19 @@
 
 import { useState, type ReactNode } from "react";
 import { ChevronDown, ChevronUp, Eye, EyeOff } from "lucide-react";
+import { CopyButton } from "@/components/CopyButton";
 
 interface SolutionRevealProps {
   children: ReactNode;
   hasPrompt: boolean;
+  copyText?: string;
 }
 
-export function SolutionReveal({ children, hasPrompt }: SolutionRevealProps) {
+export function SolutionReveal({
+  children,
+  hasPrompt,
+  copyText,
+}: SolutionRevealProps) {
   const [open, setOpen] = useState(false);
 
   return (
@@ -77,6 +83,19 @@ export function SolutionReveal({ children, hasPrompt }: SolutionRevealProps) {
 
       {open ? (
         <div className="flex flex-col gap-6 border-x border-b border-[var(--hairline)] bg-[var(--canvas)] p-6 sm:p-7">
+          {copyText ? (
+            <div className="flex items-center justify-between gap-3 border-b border-[var(--hairline)] pb-3">
+              <span className="font-mono text-[10px] leading-[14px] font-medium tracking-[0.08em] text-[var(--ink-muted)] uppercase">
+                SOLUTION &amp; EXPLANATION
+              </span>
+              <CopyButton
+                text={copyText}
+                label="Copy Answer"
+                ariaLabel="Copy solution and explanation"
+                variant="subtle"
+              />
+            </div>
+          ) : null}
           {children}
         </div>
       ) : null}
