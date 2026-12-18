@@ -21,7 +21,7 @@ Use this repository-specific skill whenever the user says they added new book pa
    - Independently solve and verify every question from first principles (use printed solutions only as an internal sanity check; never showcase or critique book answers).
    - Write every card using the zero-prerequisite, real-world analogy 6-part teaching structure:
      1. `## Problem Statement` (mandatory opening section on every `written` card -- spoiler-free question prompt only, so click-to-reveal hides the solution cleanly)
-     2. Plain-English Real-World Analogy (mandatory for every major concept and every sub-part of a multi-part question BEFORE formal definitions/formulas/code -- map every technical acronym to a concrete everyday scene)
+     2. Plain-English Story Analogy (mandatory for every major concept and every sub-part of a multi-part question BEFORE formal definitions/formulas/code -- always explain like a vivid everyday mini-story mapping every technical acronym to a concrete real-world scene)
      3. Step-by-Step Verified Solution (worked example / small-number dry run / ASCII diagram / clean code or SQL)
      4. Core Concept & Comparison Table (when contrasting 2+ mechanisms or trade-offs)
      5. Written Exam Angle & Exam-Ready MCQ Traps (exact diagrams/keywords/formulas to score full marks + high-frequency traps)
