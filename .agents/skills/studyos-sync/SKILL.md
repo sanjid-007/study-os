@@ -27,7 +27,7 @@ Use this repository-specific skill whenever the user says they added new book pa
      5. Exam Tips, Shortcuts & Traps
      6. Punchy 1-2 sentence `memoryHook` in frontmatter
    - Strictly forbid `Compact IT`, any textbook/publisher name, or `sourcePage` anywhere in frontmatter or body.
-   - Map `track` / `trackLabel` automatically using Chorui's Subject-First govt-job taxonomy: `ict` (`ICT & Computer`), `bangla` (`Bangla`), `english` (`English`), `math` (`Mathematics`), `gk-bd` (`Bangladesh Affairs`), or `gk-intl` (`International Affairs`), storing files under `content/<track>/...`.
+   - Map `track` / `trackLabel` automatically using Prostuti's Subject-First govt-job taxonomy: `ict` (`ICT & Computer`), `bangla` (`Bangla`), `english` (`English`), `math` (`Mathematics`), `gk-bd` (`Bangladesh Affairs`), or `gk-intl` (`International Affairs`), storing files under `content/<track>/...`.
    - Keep `hasErrata: false` (omit `errataNote`), set `inMistakeVault: true` only on genuinely tricky/high-trap concepts, and use clean UTF-8/ASCII punctuation (zero mojibake).
 2. Update `content/.ingestion-manifest.json` with every processed image's lowercase hex `sha256` entry and updated `lastRunAt` ISO timestamp.
 
@@ -49,7 +49,7 @@ If any command fails, stop and fix the issue before committing. Never commit bro
    ```powershell
    git commit -m "feat(content): ingest <N> new photos (<paper/topic summary>)"
    ```
-4. Push to `origin/main` so Vercel automatically builds and deploys the updated site:
+4. Push to `origin/main` so Vercel automatically builds and deploys the updated site (`https://prostuti-bd.vercel.app`):
    ```powershell
    git push origin main
    ```
@@ -59,4 +59,4 @@ Present a concise summary listing:
 - Every newly created (or updated) study card (`id`, title, and clickable file path)
 - Any high-trap cards flagged for `Mistake Vault`
 - The Git commit hash pushed to `origin/main`
-- Confirmation that Vercel auto-deploy was triggered for `https://study-os-seven-weld.vercel.app`
+- Confirmation that Vercel auto-deploy was triggered for `https://prostuti-bd.vercel.app`

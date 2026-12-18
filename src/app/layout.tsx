@@ -30,12 +30,18 @@ const jetBrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://prostuti-bd.vercel.app"),
   title: {
-    default: "Chorui \u2014 Complete Govt Job Study Archive",
-    template: "%s | Chorui",
+    default: "Prostuti \u2014 Bangladesh Govt Job & Bank Exam Study Archive",
+    template: "%s | Prostuti",
   },
   description:
-    "Subject-first government job preparation archive with previous-year papers, topic drills, and plain-English solutions.",
+    "Subject-first Bangladesh government job and bank exam preparation archive with previous-year question papers, topic drills, and plain-English solutions.",
+  openGraph: {
+    siteName: "Prostuti",
+    type: "website",
+    url: "https://prostuti-bd.vercel.app",
+  },
 };
 
 const themeInitScript = `

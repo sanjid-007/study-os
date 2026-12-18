@@ -251,7 +251,7 @@ function SidebarContent({
             onClick={onNavigate}
             className="font-serif text-[28px] leading-[32px] font-normal tracking-[-0.01em] text-[var(--ink)] transition-opacity duration-100 ease-out hover:opacity-80"
           >
-            Chorui
+            Prostuti
           </Link>
           <span className="font-mono text-[11px] leading-[14px] font-medium tracking-[0.08em] text-[var(--ink-muted)] uppercase tabular-nums">
             ED. 2026
@@ -483,7 +483,7 @@ export function AppShell({
             onClick={() => setMobileOpen(false)}
             className="font-serif text-2xl font-normal tracking-[-0.01em] text-[var(--ink)]"
           >
-            Chorui
+            Prostuti
           </Link>
           <button
             type="button"
@@ -562,7 +562,7 @@ export function AppShell({
                   href="/"
                   className="font-serif text-xl font-normal tracking-[-0.01em] text-[var(--ink)] lg:hidden"
                 >
-                  Chorui
+                  Prostuti
                 </Link>
 
                 <nav
@@ -573,7 +573,7 @@ export function AppShell({
                     href="/"
                     className="transition-colors duration-100 ease-out hover:text-[var(--ink)]"
                   >
-                    CHORUI
+                    PROSTUTI
                   </Link>
                   {breadcrumbs.map((crumb, index) => (
                     <span

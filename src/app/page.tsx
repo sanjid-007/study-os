@@ -25,7 +25,7 @@ export default function HomePage() {
       <header className="flex flex-col gap-4 border-b border-[var(--hairline)] pb-8">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <span className="font-mono text-[11px] leading-[14px] font-medium tracking-[0.08em] text-[var(--ink-muted)] uppercase">
-            CHORUI &middot; COMPLETE GOVT JOB STUDY ARCHIVE
+            PROSTUTI &middot; COMPLETE GOVT JOB STUDY ARCHIVE
           </span>
           <span className="font-mono text-[11px] leading-[14px] font-medium tracking-[0.08em] text-[var(--ink-muted)] uppercase tabular-nums">
             {String(tracks.length).padStart(2, "0")} SUBJECTS &middot;{" "}
@@ -35,7 +35,7 @@ export default function HomePage() {
         </div>
 
         <h1 className="font-serif text-4xl leading-[1.08] font-normal tracking-[-0.02em] text-balance text-[var(--ink)] sm:text-5xl lg:text-[56px] lg:leading-[60px]">
-          Chorui
+          Prostuti
         </h1>
 
         <p className="max-w-prose text-base leading-[26px] text-pretty text-[var(--ink-muted)]">
