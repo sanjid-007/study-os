@@ -19,13 +19,13 @@ Use this repository-specific skill whenever the user says they added new book pa
 1. Follow `.agents/skills/study-page-ingestor/SKILL.md` to ingest every pending image in `pendingFiles` in ordered chunks of **up to 5 consecutive images** per pass:
    - Stitch multi-page questions spanning facing pages into a single complete study card.
    - Independently solve and verify every question from first principles (use printed solutions only as an internal sanity check; never showcase or critique book answers).
-   - Write every card using the layman-first 6-part teaching structure:
+   - Write every card using the zero-prerequisite, real-world analogy 6-part teaching structure:
      1. `## Problem Statement` (mandatory opening section on every `written` card -- spoiler-free question prompt only, so click-to-reveal hides the solution cleanly)
-     2. Plain-English Intuition
-     3. Step-by-Step Verified Solution (worked example / dry run / clean code or SQL)
-     4. Core Concept & Comparison Table (when contrasting 2+ ideas)
-     5. Exam Tips, Shortcuts & Traps
-     6. Punchy 1-2 sentence `memoryHook` in frontmatter
+     2. Plain-English Real-World Analogy (mandatory for every major concept and every sub-part of a multi-part question BEFORE formal definitions/formulas/code -- map every technical acronym to a concrete everyday scene)
+     3. Step-by-Step Verified Solution (worked example / small-number dry run / ASCII diagram / clean code or SQL)
+     4. Core Concept & Comparison Table (when contrasting 2+ mechanisms or trade-offs)
+     5. Written Exam Angle & Exam-Ready MCQ Traps (exact diagrams/keywords/formulas to score full marks + high-frequency traps)
+     6. Punchy 1-2 sentence analogy-anchored `memoryHook` in frontmatter
    - Strictly forbid `Compact IT`, any textbook/publisher name, or `sourcePage` anywhere in frontmatter or body.
    - Map `track` / `trackLabel` automatically using Prostuti's Subject-First govt-job taxonomy: `ict` (`ICT & Computer`), `bangla` (`Bangla`), `english` (`English`), `math` (`Mathematics`), `gk-bd` (`Bangladesh Affairs`), or `gk-intl` (`International Affairs`), storing files under `content/<track>/...`.
    - Keep `hasErrata: false` (omit `errataNote`), set `inMistakeVault: true` only on genuinely tricky/high-trap concepts, and use clean UTF-8/ASCII punctuation (zero mojibake).
