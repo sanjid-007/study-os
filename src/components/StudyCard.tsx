@@ -18,15 +18,36 @@ function formatMcqOption(option: string, index: number): string {
   return `${String.fromCharCode(65 + index)}. ${option}`;
 }
 
+function extractPromptHeadingAndBody(promptMarkdown: string | null): {
+  heading: string | null;
+  body: string | null;
+} {
+  if (!promptMarkdown) {
+    return { heading: null, body: null };
+  }
+
+  const match = promptMarkdown.match(/^##\s+([^\n]+)\n*([\s\S]*)$/);
+  if (!match) {
+    return { heading: "Problem Statement", body: promptMarkdown.trim() };
+  }
+
+  return {
+    heading: match[1].trim(),
+    body: match[2].trim(),
+  };
+}
+
 export function StudyCard({ item }: StudyCardProps) {
   const { promptMarkdown, solutionMarkdown } = splitStudyCardBody(
     item.body,
     item.itemType
   );
+  const { heading: promptHeading, body: promptBodyMarkdown } =
+    extractPromptHeadingAndBody(promptMarkdown);
 
   const questionParts: string[] = [item.title];
-  if (promptMarkdown) {
-    questionParts.push(promptMarkdown.trim());
+  if (promptBodyMarkdown) {
+    questionParts.push(promptBodyMarkdown);
   }
   if (item.itemType === "mcq" && item.options && item.options.length > 0) {
     questionParts.push(
@@ -99,19 +120,9 @@ export function StudyCard({ item }: StudyCardProps) {
 
         {/* Editorial Question Headline */}
         <div className="flex flex-col gap-3 pt-1">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <p className="font-mono text-[11px] leading-[14px] font-medium tracking-[0.08em] text-[var(--ink-muted)] uppercase">
-              {item.trackLabel} &middot; {item.subjectLabel} &middot;{" "}
-              {item.topic}
-            </p>
-            <CopyButton
-              text={questionCopyText}
-              label="Copy Question"
-              ariaLabel="Copy question"
-              variant="subtle"
-              className="shrink-0"
-            />
-          </div>
+          <p className="font-mono text-[11px] leading-[14px] font-medium tracking-[0.08em] text-[var(--ink-muted)] uppercase">
+            {item.trackLabel} &middot; {item.subjectLabel} &middot; {item.topic}
+          </p>
 
           <h1 className="font-serif text-3xl leading-[1.15] font-normal tracking-[-0.015em] text-balance text-[var(--ink)] sm:text-[38px]">
             {item.title}
@@ -120,11 +131,39 @@ export function StudyCard({ item }: StudyCardProps) {
       </header>
 
       {/* Visible Question / Problem Statement (No Solution Spoilers) */}
-      {promptMarkdown ? (
-        <div className="border-t border-[var(--hairline)] pt-6">
-          <MarkdownRenderer content={promptMarkdown} />
+      {promptBodyMarkdown ? (
+        <section
+          aria-label={promptHeading ?? "Problem Statement"}
+          className="border-t border-[var(--hairline)] pt-6"
+        >
+          <div className="mb-4 flex items-center justify-between gap-3 border-b border-[var(--hairline)] pb-2">
+            <h2 className="font-mono text-[12px] leading-[16px] font-medium tracking-[0.08em] text-[var(--ink-muted)] uppercase">
+              {promptHeading ?? "Problem Statement"}
+            </h2>
+            <CopyButton
+              text={questionCopyText}
+              label="Copy Question"
+              ariaLabel="Copy question"
+              variant="subtle"
+              className="shrink-0"
+            />
+          </div>
+          <MarkdownRenderer content={promptBodyMarkdown} />
+        </section>
+      ) : (
+        <div className="flex items-center justify-between gap-3 border-t border-[var(--hairline)] pt-4">
+          <span className="font-mono text-[12px] leading-[16px] font-medium tracking-[0.08em] text-[var(--ink-muted)] uppercase">
+            {item.itemType === "concept" ? "CONCEPT" : "PROBLEM STATEMENT"}
+          </span>
+          <CopyButton
+            text={questionCopyText}
+            label="Copy Question"
+            ariaLabel="Copy question"
+            variant="subtle"
+            className="shrink-0"
+          />
         </div>
-      ) : null}
+      )}
 
       {/* Interactive 2x2 Monochrome MCQ Answer Grid (Active Recall Default) */}
       {item.itemType === "mcq" && item.options && item.options.length > 0 ? (
