@@ -31,6 +31,7 @@ const jetBrainsMono = JetBrains_Mono({
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://prostuti-bd.vercel.app"),
+  applicationName: "Prostuti",
   title: {
     default: "Prostuti \u2014 Bangladesh Govt Job & Bank Exam Study Archive",
     template: "%s | Prostuti",

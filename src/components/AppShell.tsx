@@ -21,6 +21,7 @@ import type {
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { CommandPalette } from "@/components/CommandPalette";
 import { SidebarTree, type NavTreeNode } from "@/components/SidebarTree";
+import { ProstutiMark } from "@/components/ProstutiLogo";
 
 const SIDEBAR_STORAGE_KEY = "study-os-sidebar-width";
 const DEFAULT_SIDEBAR_WIDTH = 260;
@@ -263,9 +264,10 @@ function SidebarContent({
           <Link
             href="/"
             onClick={onNavigate}
-            className="font-serif text-[28px] leading-[32px] font-normal tracking-[-0.01em] text-[var(--ink)] transition-opacity duration-100 ease-out hover:opacity-80"
+            className="inline-flex items-center gap-2.5 font-serif text-[28px] leading-[32px] font-normal tracking-[-0.01em] text-[var(--ink)] transition-opacity duration-100 ease-out hover:opacity-80"
           >
-            Prostuti
+            <ProstutiMark className="h-[26px] w-[26px]" />
+            <span>Prostuti</span>
           </Link>
           <span className="font-mono text-[11px] leading-[14px] font-medium tracking-[0.08em] text-[var(--ink-muted)] uppercase tabular-nums">
             ED. 2026
@@ -495,9 +497,10 @@ export function AppShell({
           <Link
             href="/"
             onClick={() => setMobileOpen(false)}
-            className="font-serif text-2xl font-normal tracking-[-0.01em] text-[var(--ink)]"
+            className="inline-flex items-center gap-2 font-serif text-2xl font-normal tracking-[-0.01em] text-[var(--ink)]"
           >
-            Prostuti
+            <ProstutiMark className="h-[22px] w-[22px]" />
+            <span>Prostuti</span>
           </Link>
           <button
             type="button"
@@ -574,9 +577,10 @@ export function AppShell({
 
                 <Link
                   href="/"
-                  className="font-serif text-xl font-normal tracking-[-0.01em] text-[var(--ink)] lg:hidden"
+                  className="inline-flex items-center gap-2 font-serif text-xl font-normal tracking-[-0.01em] text-[var(--ink)] lg:hidden"
                 >
-                  Prostuti
+                  <ProstutiMark className="h-5 w-5" />
+                  <span>Prostuti</span>
                 </Link>
 
                 <nav

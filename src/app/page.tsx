@@ -7,6 +7,7 @@ import {
   getNavigationTree,
 } from "@/lib/content";
 import { SearchTriggerButton } from "@/components/CommandPalette";
+import { ProstutiMark } from "@/components/ProstutiLogo";
 
 const MAX_RECENT_CARDS = 6;
 
@@ -34,9 +35,12 @@ export default function HomePage() {
           </span>
         </div>
 
-        <h1 className="font-serif text-4xl leading-[1.08] font-normal tracking-[-0.02em] text-balance text-[var(--ink)] sm:text-5xl lg:text-[56px] lg:leading-[60px]">
-          Prostuti
-        </h1>
+        <div className="flex items-center gap-3.5 sm:gap-4">
+          <ProstutiMark className="h-9 w-9 sm:h-11 sm:w-11 lg:h-12 lg:w-12" />
+          <h1 className="font-serif text-4xl leading-[1.08] font-normal tracking-[-0.02em] text-balance text-[var(--ink)] sm:text-5xl lg:text-[56px] lg:leading-[60px]">
+            Prostuti
+          </h1>
+        </div>
 
         <p className="max-w-prose text-base leading-[26px] text-pretty text-[var(--ink-muted)]">
           Subject-first government job study archive with previous-year papers,
