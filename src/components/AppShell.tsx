@@ -142,7 +142,12 @@ function resolveBreadcrumbs(
     crumbs.push({ label: trackSlug.toUpperCase() });
   }
 
-  if (subject) {
+  if (subjectSlug === "concepts") {
+    crumbs.push({
+      label: "CONCEPTS",
+      href: itemId ? `/${trackSlug}/concepts` : undefined,
+    });
+  } else if (subject) {
     crumbs.push({
       label: subject.label.toUpperCase(),
       href: itemId ? `/${trackSlug}/${subjectSlug}` : undefined,
@@ -198,6 +203,15 @@ function buildNavTree(
         label: "Previous Year Papers",
         count: trackPapers.length,
         children: yearBranchNodes,
+      });
+    }
+
+    if (track.conceptCount > 0) {
+      children.push({
+        id: `nav-track-${track.slug}-concepts`,
+        label: "Concepts",
+        href: `/${track.slug}/concepts`,
+        count: track.conceptCount,
       });
     }
 

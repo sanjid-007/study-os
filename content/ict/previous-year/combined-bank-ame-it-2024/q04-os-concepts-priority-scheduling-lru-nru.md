@@ -17,6 +17,7 @@ examAuthority: BIBM
 questionOrder: 4
 hasErrata: false
 inMistakeVault: true
+quickSummary: "1. Core terms: Socket = (IP, Port); Kernel = OS hardware core; Program (passive on disk) vs. Process (active in RAM); Multiprogramming = 1 CPU switching on I/O waits; Context Switch = save/restore PCB.\n2. Preemptive Priority immediately interrupts the running job if a strictly higher-priority process arrives (fix starvation with Aging).\n3. LRU evicts the longest-untouched page; NRU uses R & M bits across Classes 0-3 -- clock interrupts clear ONLY R to 0, NEVER the dirty M bit (unsaved dot)."
 memoryHook: "Multiprogramming keeps 1 CPU busy juggling programs in RAM during I/O waits (vs. Multicomputing's separate networked computers); Preemptive Priority always runs the highest-priority ready job; and in NRU, M is the 'unsaved dot' on a file tab -- the clock tick clears ONLY R, never M, until the OS actually saves the page to disk."
 version: 3
 tags:

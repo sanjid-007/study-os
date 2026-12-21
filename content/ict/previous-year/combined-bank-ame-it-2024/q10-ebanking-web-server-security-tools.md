@@ -17,6 +17,7 @@ examAuthority: BIBM
 questionOrder: 10
 hasErrata: false
 inMistakeVault: true
+quickSummary: "1. Perimeter & DMZ: Anti-DDoS + Outer NGFW/IPS + Load Balancer/Reverse Proxy (NGINX/IIS/F5) isolating the Production Web Server inside a DMZ away from the internal App/DB zone.\n2. Server & App Hardening: WAF (OWASP SQLi/XSS/CSRF), CIS Benchmarks (Port 443 only, non-root, HSTS/CSP), TLS 1.3, HSM keys, MFA + PAM jump host.\n3. Monitoring & Compliance: SIEM/SOC + FIM (anti-defacement) + EDR + half-yearly vulnerability scans & annual VAPT + dual-control physical DC (BB ICT Guideline v4.0)."
 memoryHook: "Secure a production e-banking web server in 3 buckets: isolate it inside a DMZ reception lobby behind DDoS + NGFW + Load Balancer, harden it with WAF + CIS config + TLS 1.3 + HSM + PAM (Web Server = DMZ Waiter serving Angular/static files & reverse-proxying /api to the internal App Server Chef), and watch it 24/7 with SIEM + FIM + half-yearly/annual VAPT."
 version: 2
 tags:

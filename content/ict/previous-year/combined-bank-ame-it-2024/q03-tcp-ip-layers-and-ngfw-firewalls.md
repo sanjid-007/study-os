@@ -17,6 +17,7 @@ examAuthority: BIBM
 questionOrder: 3
 hasErrata: false
 inMistakeVault: true
+quickSummary: "1. TCP/IP has 4 layers: Application (HTTP/DNS, Data), Transport (TCP/UDP, Segment/Datagram), Internet (IP/ICMP/OSPF, Packet), Network Access/Link (Ethernet/Wi-Fi/ARP, Frame/Bits).\n2. 5 Firewall types: Stateless Packet Filter (L3/L4), Circuit-Level (L5), Stateful Inspection (L3/L4), Application Proxy (L7), and NGFW (L3-L7).\n3. NGFW upgrades traditional IP/port blocking with Deep Packet Inspection (DPI), SSL/TLS decryption, application/user identity control, and built-in IPS."
 memoryHook: "TCP/IP collapses OSI's 7 layers into 4 (App - Transport - Internet - Link) like shipping an online order; firewalls evolve from blind header checkers (Stateless/Stateful) to full middlemen (Proxy); and an NGFW upgrades traditional L3-L4 tollbooth checks with L7 Deep Packet Inspection, built-in IPS, and SSL decryption."
 version: 2
 tags:

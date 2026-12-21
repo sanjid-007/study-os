@@ -17,6 +17,7 @@ examAuthority: BIBM
 questionOrder: 1
 hasErrata: false
 inMistakeVault: true
+quickSummary: "1. Multiprocessor = tightly coupled shared RAM (one kitchen/fridge); Multicomputer = loosely coupled private RAM + message passing (separate apartments).\n2. Cache Coherence fixes stale private caches via Snooping (shared bus broadcast, <=16 CPUs) or Directory-Based (checkout ledger, scales to 1000s) using Write-Invalidate / Write-Update.\n3. 4-Stage Pipeline (IF -> ID -> EX -> WB) overlaps instructions like a laundry line: n tasks finish in (k + n - 1) cycles with max speedup k."
 memoryHook: "Multiprocessors share one fridge (tightly coupled) while multicomputers pass messages across separate apartments; Snooping eavesdrops on a bus while Directories keep a checkout ledger; and a 4-stage pipeline (IF -> ID -> EX -> WB) overlaps instructions like a laundry line to finish n tasks in k + n - 1 cycles."
 version: 2
 tags:

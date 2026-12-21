@@ -17,6 +17,7 @@ examAuthority: BUET
 questionOrder: 5
 hasErrata: false
 inMistakeVault: true
+quickSummary: "1. Coherent BPSK (1 bit/symbol) and QPSK (2 bits/symbol) share the EXACT same waterfall BER curve vs. Eb/N0: Pb = Q(sqrt(2*Eb/N0)) = 0.5*erfc(sqrt(Eb/N0)).\n2. Why they overlap: QPSK is two orthogonal (90-degree) non-interfering BPSK channels (Left/Right + Up/Down), doubling speed (2 bps/Hz) with zero per-bit BER penalty.\n3. Trap: Against symbol SNR (Es/N0), QPSK shifts +3 dB right because Es = 2*Eb."
 memoryHook: "BPSK sends 1 bit (Left/Right) and QPSK sends 2 bits (Left/Right + Up/Down) -- since horizontal and vertical never interfere, they share the exact same BER vs. Eb/N0 waterfall curve, giving QPSK 2x speed for the same error rate."
 version: 3
 tags:

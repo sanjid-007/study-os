@@ -17,6 +17,7 @@ examAuthority: BIBM
 questionOrder: 7
 hasErrata: false
 inMistakeVault: true
+quickSummary: "1. Never rely on SMS/email OTP alone (SIM-swap/SS7 risk) -- deploy 7-layer Defense-in-Depth without biometrics.\n2. Verify Who: TOTP/FIDO2/Push with Dynamic Linking + Argon2id/lockout passwords + Device Fingerprinting & step-up auth.\n3. Protect & Alert: TLS 1.3/Pinning + AES-256/HSM, AI fraud velocity limits & new-payee cooling-off, SSDLC/OWASP/WAF/pen-test, and instant 1-tap freeze alerts."
 memoryHook: "Defense-in-Depth is an onion of 7 backup locks (never trust SMS OTP alone): verify the user (TOTP/FIDO2 Code, Hardened Password, Device/City), protect the transfer (Encryption, AI Fraud Limits, Bug-Free App), and warn the human (Instant 1-Tap Freeze Alerts)."
 version: 2
 tags:

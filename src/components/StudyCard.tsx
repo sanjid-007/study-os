@@ -57,6 +57,9 @@ export function StudyCard({ item }: StudyCardProps) {
   const questionCopyText = questionParts.join("\n\n");
 
   const solutionParts: string[] = [];
+  if (item.quickSummary) {
+    solutionParts.push(`2-Day Quick Revision:\n${item.quickSummary}`);
+  }
   if (item.itemType === "mcq" && item.verifiedAnswer) {
     solutionParts.push(`Verified Answer: ${item.verifiedAnswer}`);
   }
@@ -173,29 +176,32 @@ export function StudyCard({ item }: StudyCardProps) {
         />
       ) : null}
 
-      {/* Hidden-by-Default Solution, Explanation & Memory Hook */}
+      {/* Hidden-by-Default Solution, Explanation & Memory Hook (Open by default for pure concept cards) */}
       <SolutionReveal
         hasPrompt={Boolean(promptMarkdown)}
         copyText={solutionCopyText}
+        quickSummary={item.quickSummary}
+        defaultOpen={item.itemType === "concept"}
+        footer={
+          <section
+            aria-label="Memory Hook"
+            className="rounded-none border border-[var(--hairline-strong)] bg-[var(--surface)] p-6"
+          >
+            <div className="mb-4 flex items-center justify-between gap-3 border-b border-[var(--hairline)] pb-2.5">
+              <h2 className="font-mono text-[12px] leading-[16px] font-medium tracking-[0.06em] text-[var(--ink)] uppercase">
+                MEMORY HOOK
+              </h2>
+              <span className="font-mono text-[11px] leading-[14px] font-medium tracking-[0.08em] text-[var(--ink-muted)] uppercase">
+                HIGH-YIELD TAKEAWAY
+              </span>
+            </div>
+            <p className="text-base leading-[26px] text-pretty text-[var(--ink)]">
+              {item.memoryHook}
+            </p>
+          </section>
+        }
       >
         <MarkdownRenderer content={solutionMarkdown} />
-
-        <section
-          aria-label="Memory Hook"
-          className="rounded-none border border-[var(--hairline-strong)] bg-[var(--surface)] p-6"
-        >
-          <div className="mb-4 flex items-center justify-between gap-3 border-b border-[var(--hairline)] pb-2.5">
-            <h2 className="font-mono text-[12px] leading-[16px] font-medium tracking-[0.06em] text-[var(--ink)] uppercase">
-              MEMORY HOOK
-            </h2>
-            <span className="font-mono text-[11px] leading-[14px] font-medium tracking-[0.08em] text-[var(--ink-muted)] uppercase">
-              HIGH-YIELD TAKEAWAY
-            </span>
-          </div>
-          <p className="text-base leading-[26px] text-pretty text-[var(--ink)]">
-            {item.memoryHook}
-          </p>
-        </section>
       </SolutionReveal>
 
       {/* Subtle Tags Strip */}

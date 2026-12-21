@@ -25,6 +25,7 @@ const StudyItemFrontmatterSchema = z.object({
   verifiedAnswer: z.string().trim().min(1).optional(),
   hasErrata: z.boolean().default(false),
   errataNote: z.string().trim().min(1).optional(),
+  quickSummary: z.string().trim().min(1).optional(),
   memoryHook: z.string().trim().min(1, "memoryHook must be a non-empty string"),
   version: z.number().int().positive().default(1),
   tags: z.array(z.string().trim().min(1)).default([]),

@@ -17,6 +17,7 @@ examAuthority: BIBM
 questionOrder: 9
 hasErrata: false
 inMistakeVault: true
+quickSummary: "1. Prepare (Phases 1-2): Inventory, Data Classification, 6 Rs & BB/PCI-DSS approval -> build Secure Landing Zone (VPC, IAM+MFA, BYOK/HSM, Multi-Zone DR).\n2. Move (Phases 3-4): Pilot low-risk non-critical app FIRST -> Wave Migration moving Core Banking LAST via live CDC + Blue-Green parallel run.\n3. Verify & Cutover (Phases 5-6): UAT, Ledger Reconciliation, VAPT & DR drill (RTO/RPO) -> DNS cutover, wipe old drives, FinOps & Exit Strategy."
 memoryHook: "Move a bank's data center like a 24/7 jewelry shop in 3 pairs of steps: Plan & Lock the new building (Assess -> Landing Zone), Practice & Move safest-to-critical (Pilot -> Waves with CBS last), then Stress-Test & Flip the switch (VAPT/DR -> Cutover & FinOps)."
 version: 2
 tags:

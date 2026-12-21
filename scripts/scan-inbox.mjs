@@ -63,6 +63,32 @@ function sha256File(filePath) {
   return crypto.createHash("sha256").update(buffer).digest("hex");
 }
 
+function duplicateNamePenalty(fileName) {
+  const stem = path.basename(fileName, path.extname(fileName));
+  if (/\s*\(\d+\)\s*$/.test(stem)) {
+    return 2;
+  }
+  if (/\bcopy\b/i.test(stem)) {
+    return 1;
+  }
+  return 0;
+}
+
+function compareCandidatePriority(a, b) {
+  const penaltyDiff =
+    duplicateNamePenalty(a.fileName) - duplicateNamePenalty(b.fileName);
+  if (penaltyDiff !== 0) {
+    return penaltyDiff;
+  }
+  if (a.relativePath.length !== b.relativePath.length) {
+    return a.relativePath.length - b.relativePath.length;
+  }
+  return a.relativePath.localeCompare(b.relativePath, undefined, {
+    numeric: true,
+    sensitivity: "base",
+  });
+}
+
 function main() {
   const manifest = loadManifest();
   const cliDir = parseDirArg(process.argv.slice(2));
@@ -76,8 +102,10 @@ function main() {
       exists: false,
       totalImages: 0,
       alreadyProcessed: 0,
+      duplicateCount: 0,
       pendingCount: 0,
       pendingFiles: [],
+      intraBatchDuplicates: [],
     };
     console.log(JSON.stringify(emptyPayload, null, 2));
     process.exit(0);
@@ -85,7 +113,7 @@ function main() {
 
   const allImagePaths = collectImageFiles(inboxDir);
   let alreadyProcessed = 0;
-  const pendingFiles = [];
+  const pendingByHash = new Map();
 
   for (const absolutePath of allImagePaths) {
     const sha256 = sha256File(absolutePath);
@@ -103,7 +131,7 @@ function main() {
     const fileName = path.basename(absolutePath);
     const extension = path.extname(fileName).toLowerCase();
 
-    pendingFiles.push({
+    const record = {
       sha256,
       fileName,
       extension,
@@ -111,11 +139,41 @@ function main() {
       folderPath,
       absolutePath,
       sizeBytes: stat.size,
-    });
+    };
+
+    const existingGroup = pendingByHash.get(sha256);
+    if (existingGroup) {
+      existingGroup.push(record);
+    } else {
+      pendingByHash.set(sha256, [record]);
+    }
+  }
+
+  const pendingFiles = [];
+  const intraBatchDuplicates = [];
+
+  for (const group of pendingByHash.values()) {
+    group.sort(compareCandidatePriority);
+    const [canonical, ...duplicates] = group;
+    pendingFiles.push(canonical);
+    for (const dup of duplicates) {
+      intraBatchDuplicates.push({
+        sha256: dup.sha256,
+        keptPath: canonical.relativePath,
+        skippedPath: dup.relativePath,
+      });
+    }
   }
 
   pendingFiles.sort((a, b) =>
     a.relativePath.localeCompare(b.relativePath, undefined, {
+      numeric: true,
+      sensitivity: "base",
+    })
+  );
+
+  intraBatchDuplicates.sort((a, b) =>
+    a.skippedPath.localeCompare(b.skippedPath, undefined, {
       numeric: true,
       sensitivity: "base",
     })
@@ -126,8 +184,10 @@ function main() {
     exists: true,
     totalImages: allImagePaths.length,
     alreadyProcessed,
+    duplicateCount: intraBatchDuplicates.length,
     pendingCount: pendingFiles.length,
     pendingFiles,
+    intraBatchDuplicates,
   };
 
   console.log(JSON.stringify(payload, null, 2));

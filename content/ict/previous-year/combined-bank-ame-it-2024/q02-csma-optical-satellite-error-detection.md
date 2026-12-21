@@ -17,6 +17,7 @@ examAuthority: BIBM
 questionOrder: 2
 hasErrata: false
 inMistakeVault: true
+quickSummary: "1. CSMA/CD (Wired 802.3) detects clashes reactively (Jam + Backoff); CSMA/CA (Wi-Fi 802.11) avoids clashes proactively (IFS, RTS/CTS, ACK).\n2. Optical Fiber = guided light, Tbps speed, ultra-low delay (~5 us/km), EMI-proof; Satellite = unguided RF, global/mobile reach, high GEO delay (~240-270 ms one-way), rain fade.\n3. Parity counts odd/even 1s (weakest); Checksum sums 1's complement in software (L3/L4 IP/TCP/UDP); CRC does XOR polynomial division in hardware (L2 Ethernet/Wi-Fi, catches burst errors)."
 memoryHook: "CD detects clashes on wires (dinner table) while CA avoids them in the air (classroom); Fiber is an underground bullet train while Satellites are a helicopter broadcast; Parity counts odd/even apples (serial/RAM), Checksum checks the receipt total in software (IP/TCP/UDP), and CRC divides by a secret divisor in hardware (Ethernet/Wi-Fi) to catch burst errors."
 version: 3
 tags:

@@ -17,6 +17,7 @@ examAuthority: BIBM
 questionOrder: 8
 hasErrata: false
 inMistakeVault: true
+quickSummary: "1. Draw the direct circuit: 1 NOT (A'), 1 AND (A'B), 1 NOR ((B+C)'), 1 3-input AND (BC(B+C)'), feeding 1 final OR gate.\n2. At (A, B, C) = (1, 0, 1): A'B = 0*0 = 0 and BC(B+C)' = 0*0 = 0, so Q = 0.\n3. Fast check: By De Morgan's Law, BC(B+C)' = BC(B'C') = 0 for ALL inputs, so Q always equals A'B."
 memoryHook: "Build the circuit directly from two alarm branches -- A'B and BC * NOR(B, C) -- feeding one OR gate, and check your math in 2 seconds by remembering BC(B + C)' always cancels to 0 by De Morgan's Law, leaving Q = A'B = 0 at (1, 0, 1)."
 version: 3
 tags:

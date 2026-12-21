@@ -104,6 +104,7 @@ export const getNavigationTree = cache((): TrackSummary[] => {
       slug: string;
       label: string;
       totalCount: number;
+      conceptCount: number;
       subjects: Map<string, SubjectSummary>;
     }
   >();
@@ -115,12 +116,18 @@ export const getNavigationTree = cache((): TrackSummary[] => {
         slug: item.track,
         label: item.trackLabel,
         totalCount: 0,
+        conceptCount: 0,
         subjects: new Map<string, SubjectSummary>(),
       };
       trackMap.set(item.track, trackEntry);
     }
 
     trackEntry.totalCount += 1;
+
+    if (item.subject === "concepts") {
+      trackEntry.conceptCount += 1;
+      continue;
+    }
 
     const existingSubject = trackEntry.subjects.get(item.subject);
     if (existingSubject) {
@@ -140,6 +147,7 @@ export const getNavigationTree = cache((): TrackSummary[] => {
       slug: track.slug,
       label: track.label,
       totalCount: track.totalCount,
+      conceptCount: track.conceptCount,
       subjects: Array.from(track.subjects.values()).sort((a, b) =>
         a.label.localeCompare(b.label)
       ),
@@ -154,6 +162,12 @@ export const getItemsBySubject = cache(
     );
   }
 );
+
+export const getConceptsByTrack = cache((track: string): StudyItem[] => {
+  return getAllItems()
+    .filter((item) => item.track === track && item.subject === "concepts")
+    .sort((a, b) => a.title.localeCompare(b.title));
+});
 
 export const getItemById = cache(
   (track: string, subject: string, id: string): StudyItem | null => {

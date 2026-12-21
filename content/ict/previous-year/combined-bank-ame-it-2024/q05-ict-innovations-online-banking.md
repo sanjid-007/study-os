@@ -17,6 +17,7 @@ examAuthority: BIBM
 questionOrder: 5
 hasErrata: false
 inMistakeVault: true
+quickSummary: "1. Customer Channels (4): Mobile Banking Apps, Digital Wallets & Contactless NFC/QR/Bangla QR (Token + SE/HCE, EMVCo/NPSB), PFM tools, AI Chatbots.\n2. Rails & Data (4): Open Banking APIs (OAuth 2.0/FAPI/mTLS valet key, AIS/PIS/CAF), Blockchain, Predictive Credit Analytics, Real-Time Rails (RTGS/NPSB/BEFTN).\n3. Trust (2): Biometric Auth and AI Real-Time Fraud Detection."
 memoryHook: "Group all 10 banking ICT innovations into 3 pillars (Channels, Rails/Data, Trust): Digital Wallets pay via 4 cm NFC Pull (Token + SE/HCE) or internet QR Push (Bangla QR = one universal phone number over NPSB), and Open Banking replaces password screen-scraping with a revocable 'valet key' (OAuth 2.0 + FAPI + mTLS + SCA)."
 version: 3
 tags:

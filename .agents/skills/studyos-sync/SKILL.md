@@ -1,35 +1,37 @@
 ---
 name: studyos-sync
-description: "End-to-end StudyOS repo workflow: scan G:\\My Drive\\Studyos for newly added book photos, ingest them into StudyOS Markdown cards using layman-first active-recall rules, validate and build the Next.js site, commit only the new content and manifest, and push to origin/main for automatic Vercel deployment. Use whenever the user says they added new pages/photos or asks to sync StudyOS."
+description: "End-to-end Prostuti/StudyOS repo workflow: scan G:\\My Drive\\Studyos (including batch folders like Part 2, Part 3) for unique newly added book photos, ingest them into two-speed story-first Markdown cards + Concepts story glossaries with double deduplication, validate and build the Next.js site, commit only content/, and push to origin/main for automatic Vercel deployment."
 ---
 
-# StudyOS End-to-End Sync Workflow
+# Prostuti End-to-End Sync Workflow
 
-Use this repository-specific skill whenever the user says they added new book pages/photos to Google Drive (`G:\My Drive\Studyos`) or asks to sync/update StudyOS.
+Use this repository-specific skill whenever the user says they added new book pages/photos to Google Drive (`G:\My Drive\Studyos`, including batch subfolders like `Part 2`, `Part 3`, etc.) or asks to sync/update Prostuti.
 
 ## Step-by-Step Instructions
 
-### Step 1: Scan the Google Drive Inbox
+### Step 1: Scan the Google Drive Inbox (Intra-Batch Deduplicated)
 1. Run `npm run inbox:scan` from the repository root (`d:\projects\study-os`).
 2. Check the JSON output:
    - If `"exists": false`, tell the user to confirm Google Drive for Desktop is running and `G:\My Drive\Studyos` is mounted, then stop.
-   - If `"pendingCount": 0`, report `"StudyOS is already up to date (0 new photos in G:\My Drive\Studyos)"` and stop.
+   - Note that exact byte-for-byte duplicates within the same folder (e.g., `IMG_2257 (1).JPG` vs. `IMG_2257.JPG`) are automatically filtered into `intraBatchDuplicates` and excluded from `pendingFiles`.
+   - If `"pendingCount": 0`, report `"Prostuti is already up to date (0 new unique photos in G:\My Drive\Studyos)"` and stop.
 
-### Step 2: Ingest All Pending Photos (Layman-First Active Recall)
-1. Follow `.agents/skills/study-page-ingestor/SKILL.md` to ingest every pending image in `pendingFiles` in ordered chunks of **up to 5 consecutive images** per pass:
+### Step 2: Ingest All Pending Unique Photos (Two-Speed Story-First + Concepts Extraction)
+1. Follow `.agents/skills/study-page-ingestor/SKILL.md` to ingest every unique pending image in `pendingFiles` in ordered chunks of **up to 5 consecutive images** per pass:
+   - Treat sequential batch folders (`Part 2`, `Part 3`, etc.) purely as upload folders — infer `track`, `examSlug`, `subject`, etc. from the printed headers on the pages.
    - Stitch multi-page questions spanning facing pages into a single complete study card.
-   - Independently solve and verify every question from first principles (use printed solutions only as an internal sanity check; never showcase or critique book answers).
-   - Write every card using the zero-prerequisite, real-world analogy 6-part teaching structure:
-     1. `## Problem Statement` (mandatory opening section on every `written` card -- spoiler-free question prompt only, so click-to-reveal hides the solution cleanly)
-     2. Plain-English Story Analogy (mandatory for every major concept and every sub-part of a multi-part question BEFORE formal definitions/formulas/code -- always explain like a vivid everyday mini-story mapping every technical acronym to a concrete real-world scene)
-     3. Step-by-Step Verified Solution (worked example / small-number dry run / ASCII diagram / clean code or SQL)
-     4. Core Concept & Comparison Table (when contrasting 2+ mechanisms or trade-offs)
-     5. Written Exam Angle & Exam-Ready MCQ Traps (exact diagrams/keywords/formulas to score full marks + high-frequency traps)
-     6. Punchy 1-2 sentence analogy-anchored `memoryHook` in frontmatter
-   - Strictly forbid `Compact IT`, any textbook/publisher name, or `sourcePage` anywhere in frontmatter or body.
-   - Map `track` / `trackLabel` automatically using Prostuti's Subject-First govt-job taxonomy: `ict` (`ICT & Computer`), `bangla` (`Bangla`), `english` (`English`), `math` (`Mathematics`), `gk-bd` (`Bangladesh Affairs`), or `gk-intl` (`International Affairs`), storing files under `content/<track>/...`.
-   - Keep `hasErrata: false` (omit `errataNote`), set `inMistakeVault: true` only on genuinely tricky/high-trap concepts, and use clean UTF-8/ASCII punctuation (zero mojibake).
-2. Update `content/.ingestion-manifest.json` with every processed image's lowercase hex `sha256` entry and updated `lastRunAt` ISO timestamp.
+   - **Double Deduplication:** Skip visually duplicate photos of the same page (recording them in the manifest as `"status": "skipped"`) and never create duplicate cards for questions already in `content/`.
+   - Independently solve and verify every question from first principles (never quote/critique book solutions or mention `Compact IT` / textbook names / `sourcePage`).
+   - Write every card in **Two-Speed Story-First** format:
+     1. Frontmatter `quickSummary`: **2–3 punchy plain-text lines** for 2-day exam-eve rapid skimming.
+     2. `## Problem Statement` (mandatory opening section on every `written` card -- spoiler-free question prompt only).
+     3. **Real-Life Story First** (mandatory for every major concept and every sub-part BEFORE formal definitions, formulas, or code).
+     4. Step-by-Step Verified Solution (small-number dry-run, ASCII diagram, clean code/SQL, comparison table).
+     5. Written Exam Angle & Exam-Ready MCQ Traps.
+     6. Story-anchored 1-line `memoryHook` in frontmatter.
+   - **Auto-Extract Tricky Concepts:** Extract newly encountered forgettable/high-trap terminology into `content/<track>/concepts/<track>-concept-<slug>.md` (`subject: concepts`, `itemType: concept`, `category: concept-note`, 2-line real-life story in `quickSummary`) — skipping any concept already covered.
+   - Map `track` / `trackLabel` automatically using Prostuti's Subject-First govt-job taxonomy: `ict` (`ICT & Computer`), `bangla` (`Bangla`), `english` (`English`), `math` (`Mathematics`), `gk-bd` (`Bangladesh Affairs`), or `gk-intl` (`International Affairs`).
+2. Update `content/.ingestion-manifest.json` with every processed/skipped image's lowercase hex `sha256` entry and updated `lastRunAt` ISO timestamp.
 
 ### Step 3: Validate, Typecheck & Build
 Run all three verification commands (in Windows PowerShell 5.1, chain with `;` and check `$LASTEXITCODE`):
@@ -40,23 +42,23 @@ Run all three verification commands (in Windows PowerShell 5.1, chain with `;` a
 If any command fails, stop and fix the issue before committing. Never commit broken cards or failing builds.
 
 ### Step 4: Commit Content Only & Push for Vercel Auto-Deploy
-1. Stage **ONLY** `content/` (the new/updated `.md` study cards and `content/.ingestion-manifest.json`):
+1. Stage **ONLY** `content/` (the new/updated `.md` study cards, new `concepts/` cards, and `content/.ingestion-manifest.json`):
    ```powershell
    git add content/
    ```
 2. Verify with `git status --short` that no unrelated files are staged.
 3. Commit with a concise summary message:
    ```powershell
-   git commit -m "feat(content): ingest <N> new photos (<paper/topic summary>)"
+   git commit -m "feat(content): ingest <N> unique photos (<paper/topic summary>)"
    ```
-4. Push to `origin/main` so Vercel automatically builds and deploys the updated site (`https://prostuti-bd.vercel.app`):
+4. Push to `origin/main` so Vercel automatically builds and deploys `https://prostuti-bd.vercel.app`:
    ```powershell
    git push origin main
    ```
 
 ### Step 5: Report Results
 Present a concise summary listing:
-- Every newly created (or updated) study card (`id`, title, and clickable file path)
+- Total unique photos processed vs. exact/semantic duplicates skipped
+- Every newly created study card (`id`, title, clickable link) and newly created `Concepts` story cards
 - Any high-trap cards flagged for `Mistake Vault`
-- The Git commit hash pushed to `origin/main`
-- Confirmation that Vercel auto-deploy was triggered for `https://prostuti-bd.vercel.app`
+- The Git commit hash pushed to `origin/main` and confirmation of live deployment at `https://prostuti-bd.vercel.app`

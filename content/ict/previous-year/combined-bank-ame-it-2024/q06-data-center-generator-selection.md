@@ -17,6 +17,7 @@ examAuthority: BIBM
 questionOrder: 6
 hasErrata: false
 inMistakeVault: true
+quickSummary: "1. Pick a 3-Phase Standby/Prime Diesel Generator + ATS + UPS/Rectifier (for DC loads).\n2. Diesel wins on on-site fuel autonomy (12-72h), 100% inductive cooling-motor step-load torque, and 35-45% thermal efficiency at 70-80% sweet-spot load (avoiding <30% wet stacking).\n3. ATS + UPS bridge the 10-15s startup gap for zero-blink DC loads; add N+1 redundancy within budget."
 memoryHook: "Pick a 3-Phase Diesel Generator (+ ATS & UPS/Rectifier for DC loads) because on-site diesel gives unmatched surge muscle for heavy cooling motors, top thermal efficiency (35-45% at 70-80% load), and the highest reliability per Taka within a practical budget."
 version: 2
 tags:

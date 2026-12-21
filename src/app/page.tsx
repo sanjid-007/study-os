@@ -259,6 +259,17 @@ export default function HomePage() {
 
                 {/* Compact Inline Topic Pill Links */}
                 <div className="flex flex-wrap gap-1.5">
+                  {track.conceptCount > 0 ? (
+                    <Link
+                      href={`/${track.slug}/concepts`}
+                      className="inline-flex items-center gap-1.5 rounded-sm border border-[var(--hairline-strong)] bg-[var(--surface)] px-2.5 py-1 text-xs font-medium text-[var(--ink)] transition-colors duration-100 ease-out hover:bg-[var(--surface-hover)]"
+                    >
+                      <span>Concepts</span>
+                      <span className="font-mono text-[10px] text-[var(--ink-muted)] tabular-nums">
+                        {String(track.conceptCount).padStart(2, "0")}
+                      </span>
+                    </Link>
+                  ) : null}
                   {track.subjects.map((subject) => (
                     <Link
                       key={subject.slug}
