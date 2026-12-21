@@ -68,6 +68,7 @@ export interface ExamPaperSummary {
   trackLabel: string;
   questionCount: number;
   errataCount: number;
+  sequenceOrder: number;
   firstCardHref: string;
 }
 

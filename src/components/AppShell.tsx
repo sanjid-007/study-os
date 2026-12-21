@@ -191,7 +191,7 @@ function buildNavTree(
           count: yearPapers.length,
           children: yearPapers.map((paper) => ({
             id: `nav-exam-${paper.examSlug}`,
-            label: `${paper.examInstitute} \u2014 ${paper.examPost}`,
+            label: `${String(paper.sequenceOrder).padStart(2, "0")}. ${paper.examInstitute} \u2014 ${paper.examPost}`,
             href: `/exams/${paper.examSlug}`,
             count: paper.questionCount,
           })),

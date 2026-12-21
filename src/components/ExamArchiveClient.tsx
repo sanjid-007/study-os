@@ -138,7 +138,7 @@ export function ExamArchiveClient({ papers }: ExamArchiveClientProps) {
         </div>
       ) : (
         <div className="grid grid-cols-1 gap-px border border-[var(--hairline)] bg-[var(--hairline)] md:grid-cols-2">
-          {filtered.map((paper, idx) => (
+          {filtered.map((paper) => (
             <Link
               key={paper.examSlug}
               href={`/exams/${paper.examSlug}`}
@@ -158,7 +158,7 @@ export function ExamArchiveClient({ papers }: ExamArchiveClientProps) {
                     ) : null}
                   </div>
                   <span className="font-mono text-2xl leading-none tracking-[-0.04em] text-[var(--ink-muted)] tabular-nums">
-                    {String(idx + 1).padStart(2, "0")}
+                    {String(paper.sequenceOrder).padStart(2, "0")}
                   </span>
                 </div>
 

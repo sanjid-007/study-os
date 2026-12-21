@@ -13,6 +13,44 @@ import {
 } from "@/lib/schema";
 
 const CONTENT_ROOT = path.join(process.cwd(), "content");
+const MANIFEST_PATH = path.join(CONTENT_ROOT, ".ingestion-manifest.json");
+
+interface ManifestFileRecord {
+  cardIds?: string[];
+  ingestedAt?: string;
+  relativePath?: string;
+}
+
+const getCardIngestionOrderMap = cache((): Map<string, number> => {
+  const orderMap = new Map<string, number>();
+  if (!fs.existsSync(MANIFEST_PATH)) {
+    return orderMap;
+  }
+
+  try {
+    const raw = fs.readFileSync(MANIFEST_PATH, "utf8");
+    const parsed = JSON.parse(raw) as {
+      processedFiles?: Record<string, ManifestFileRecord>;
+    };
+    const entries = Object.values(parsed.processedFiles ?? {});
+    let seq = 0;
+    for (const entry of entries) {
+      if (!Array.isArray(entry.cardIds)) {
+        continue;
+      }
+      for (const cardId of entry.cardIds) {
+        if (!orderMap.has(cardId)) {
+          orderMap.set(cardId, seq);
+          seq += 1;
+        }
+      }
+    }
+  } catch {
+    // Fall back cleanly if manifest cannot be read
+  }
+
+  return orderMap;
+});
 
 function collectMarkdownFiles(dirPath: string): string[] {
   if (!fs.existsSync(dirPath)) {
@@ -45,7 +83,8 @@ function sortPaperQuestions(a: StudyItem, b: StudyItem): number {
 
 function buildExamPaperSummary(
   examSlug: string,
-  questions: StudyItem[]
+  questions: StudyItem[],
+  sequenceOrder = 1
 ): ExamPaperSummary {
   const sorted = [...questions].sort(sortPaperQuestions);
   const first = sorted[0];
@@ -62,6 +101,7 @@ function buildExamPaperSummary(
     trackLabel: first.trackLabel,
     questionCount: sorted.length,
     errataCount,
+    sequenceOrder,
     firstCardHref: `/exams/${examSlug}/${first.id}`,
   };
 }
@@ -181,6 +221,7 @@ export const getItemById = cache(
 
 export const getExamPapers = cache((): ExamPaperSummary[] => {
   const items = getAllItems();
+  const ingestionOrderMap = getCardIngestionOrderMap();
   const paperGroups = new Map<string, StudyItem[]>();
 
   for (const item of items) {
@@ -196,21 +237,44 @@ export const getExamPapers = cache((): ExamPaperSummary[] => {
     }
   }
 
-  const summaries: ExamPaperSummary[] = [];
-  for (const [examSlug, questions] of paperGroups.entries()) {
-    summaries.push(buildExamPaperSummary(examSlug, questions));
-  }
-
-  return summaries.sort((a, b) => {
-    if (b.examYear !== a.examYear) {
-      return b.examYear - a.examYear;
+  const ranked = Array.from(paperGroups.entries()).map(
+    ([examSlug, questions]) => {
+      let firstOrder = Number.MAX_SAFE_INTEGER;
+      for (const q of questions) {
+        const idx = ingestionOrderMap.get(q.id);
+        if (idx !== undefined && idx < firstOrder) {
+          firstOrder = idx;
+        }
+      }
+      return {
+        examSlug,
+        questions,
+        firstOrder,
+        summary: buildExamPaperSummary(examSlug, questions),
+      };
     }
-    const dateCompare = (b.examDate ?? "").localeCompare(a.examDate ?? "");
+  );
+
+  ranked.sort((a, b) => {
+    if (a.firstOrder !== b.firstOrder) {
+      return a.firstOrder - b.firstOrder;
+    }
+    if (a.summary.examYear !== b.summary.examYear) {
+      return a.summary.examYear - b.summary.examYear;
+    }
+    const dateCompare = (a.summary.examDate ?? "").localeCompare(
+      b.summary.examDate ?? ""
+    );
     if (dateCompare !== 0) {
       return dateCompare;
     }
-    return a.examInstitute.localeCompare(b.examInstitute);
+    return a.summary.examInstitute.localeCompare(b.summary.examInstitute);
   });
+
+  return ranked.map((entry, index) => ({
+    ...entry.summary,
+    sequenceOrder: index + 1,
+  }));
 });
 
 export const getExamPaperBySlug = cache(
@@ -228,8 +292,13 @@ export const getExamPaperBySlug = cache(
       return null;
     }
 
+    const existingSummary = getExamPapers().find(
+      (paper) => paper.examSlug === examSlug
+    );
+
     return {
-      summary: buildExamPaperSummary(examSlug, matching),
+      summary:
+        existingSummary ?? buildExamPaperSummary(examSlug, matching, 1),
       items: matching,
     };
   }

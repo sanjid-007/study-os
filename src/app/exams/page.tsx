@@ -27,9 +27,8 @@ export default function ExamsPage() {
         </h1>
 
         <p className="max-w-prose text-sm leading-[22px] text-[var(--ink-muted)]">
-          Full recruitment exam papers organized chronologically by year,
-          institute, and examining authority with clear, plain-English
-          solutions.
+          Full recruitment exam papers ordered sequentially as uploaded so you
+          can track your study progress from paper 01 onward.
         </p>
       </header>
 

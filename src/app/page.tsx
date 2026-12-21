@@ -170,7 +170,7 @@ export default function HomePage() {
               id="latest-papers-heading"
               className="font-mono text-[12px] leading-[16px] font-medium tracking-[0.06em] text-[var(--ink-muted)] uppercase"
             >
-              LATEST EXAM PAPERS
+              EXAM PAPERS &middot; IN SEQUENCE
             </h2>
             <Link
               href="/exams"
