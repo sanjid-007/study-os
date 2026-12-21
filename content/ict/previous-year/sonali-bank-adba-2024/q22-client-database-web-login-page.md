@@ -65,7 +65,7 @@ Instead, when Rahim first joined, the bank mixed his passcode with a random pinc
 | **Vague refusal ("Invalid ID or Passcode")** | **Anti-Account-Enumeration Error Handling** -- Hides whether a User ID exists in the database. |
 | **Fresh wristband snapped on after login** | **`session_regenerate_id(true)`** -- Defeats **Session Fixation** attacks. |
 
-## 3. Full Technical Explanation, Walkthrough & Why / Why Not
+## 3. Full Technical Explanation, Proof, Walkthrough & Why / Why Not
 
 ### A. End-to-End Request Flow
 

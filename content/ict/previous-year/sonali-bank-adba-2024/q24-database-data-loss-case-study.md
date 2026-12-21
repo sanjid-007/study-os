@@ -77,7 +77,7 @@ That evening, the head baker changes four kitchen rules:
 | **1-hour-delayed copy shelf** | **Time-Delayed Read Replica** -- Delays replication by 1-4 hours so accidental drops can be rescued before reaching it. |
 | **3 copies + untouchable vault + quarterly mock drill** | **3-2-1-1-0 Backup Rule + Quarterly DR Drills** -- 3 copies, 2 media, 1 off-site, 1 immutable/air-gapped, 0 restore errors. |
 
-## 3. Full Technical Explanation, Walkthrough & Why / Why Not
+## 3. Full Technical Explanation, Proof, Walkthrough & Why / Why Not
 
 ### A. Root Causes of Production Database Data Loss
 

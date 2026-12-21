@@ -58,7 +58,7 @@ Instead, a smart branch uses **two people working as a team**:
 | **Branch Manager's Control Desk & Summary Sheet** | **High-Level Host Language (Python `sqlite3` / Java JDBC / PHP PDO)** -- Connects to the DB, manages `COMMIT`/`ROLLBACK`, and formats reports. |
 | **Stamping "FINALIZED" or canceling the whole batch** | **Database Transaction (`BEGIN ... COMMIT / ROLLBACK`)** -- Ensures all-or-nothing integrity during batch posting. |
 
-## 3. Full Technical Explanation, Walkthrough & Why / Why Not
+## 3. Full Technical Explanation, Proof, Walkthrough & Why / Why Not
 
 ### A. Step 1 -- Database Schema & Sample Accounts (SQL)
 

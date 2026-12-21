@@ -68,7 +68,7 @@ The Registrar **never** hands Rahim a stamped *"SUCCESS"* receipt while the chan
 | **Locking the booth door so 2 clerks don't double-spend** | **Isolation (Concurrency Control: `2PL` Row Locks / `MVCC` / `SERIALIZABLE`)** -- Concurrent transactions behave as if run one by one. |
 | **Permanent ink in fireproof journal BEFORE giving receipt** | **Durability (`Write-Ahead Log / WAL` / `Redo Log` flushed with `fsync`)** -- Once `COMMIT` returns OK, data survives crashes permanently. |
 
-## 3. Full Technical Explanation, Walkthrough & Why / Why Not
+## 3. Full Technical Explanation, Proof, Walkthrough & Why / Why Not
 
 ### A. Verified SQL Transaction Block
 
