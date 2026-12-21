@@ -1,11 +1,11 @@
 ---
 id: sb-adba-2024-q14
-title: Boolean Logic Circuit & Evaluation of Q = C' + A'B + B'C(B' + C') at (0, 0, 1)
+title: Boolean Logic Circuit & Evaluation of Q = C' + A'B + (BC)'(B + C)' at (0, 0, 1)
 track: ict
 trackLabel: ICT & Computer
 subject: digital-logic
 subjectLabel: Digital Logic Design
-topic: Boolean Algebra Simplification, Absorption & Logic Gates
+topic: Boolean Algebra Simplification, De Morgan's Law & Logic Gates
 itemType: written
 category: previous-year
 examSlug: sonali-bank-adba-2024
@@ -16,14 +16,14 @@ examDate: "2024-02-23"
 questionOrder: 14
 hasErrata: false
 inMistakeVault: true
-quickSummary: "1. Expand the third term carefully: B'C(B' + C') = B'B'C + B'CC' = B'C + 0 = B'C (do NOT accidentally drop C's sign!).\n2. Simplify step by step using Absorption (X' + XY = X' + Y): Q = C' + A'B + B'C = C' + B' + A'B = C' + B' + A' = (ABC)' (a single 3-input NAND gate!).\n3. At (A, B, C) = (0, 0, 1): C' = 0, A'B = 0, and B'C(B' + C') = 1*1*(1 + 0) = 1 -> Q = 1."
-memoryHook: "Expand B'C(B' + C') = B'C (never B'C'!), then absorb twice: C' + B'C + A'B collapses cleanly to A' + B' + C' = (ABC)' (a 3-input NAND gate), giving Q = 1 for EVERY input except (1, 1, 1)."
-version: 1
+quickSummary: "1. Apply De Morgan's Law to BOTH full overbars: (BC)' = B' + C' and (B + C)' = B'C', so (BC)'(B + C)' = (B' + C')(B'C') = B'C' + B'C' = B'C'.\n2. Absorb B'C' into C': Q = C' + A'B + B'C' = C'(1 + B') + A'B = C' + A'B (needs just 2 NOTs, 1 AND, 1 OR).\n3. At (A, B, C) = (0, 0, 1): C' = 0 and A'B = 1*0 = 0 -> Q = 0."
+memoryHook: "Break both continuous overbars with De Morgan's Law: (BC)'(B + C)' collapses to B'C', which immediately gets swallowed by C' via Absorption (C' + B'C' = C'), leaving Q = C' + A'B = 0 at (0, 0, 1)."
+version: 2
 tags:
   - digital-logic
   - boolean-algebra
+  - de-morgan
   - absorption-law
-  - nand-gate
   - sonali-bank
   - written
 ---
@@ -32,88 +32,85 @@ tags:
 
 Simplify and draw the logic circuit for the Boolean expression:
 
-$$Q = \overline{C} + \overline{A}B + \overline{B}C(\overline{B} + \overline{C})$$
+$$Q = \overline{C} + \overline{A}B + \overline{BC}(\overline{B + C})$$
 
 and evaluate the output $Q$ for input $(A, B, C) = (0, 0, 1)$.
 
-## Story Analogy: Three Fault Sensors Wired to One Alarm
+## Story Analogy: The Redundant Backup Alarm
 
-Think of $Q$ as a **machine safety alarm** monitoring three switches $A$, $B$, and $C$:
-- Even though the raw expression looks tangled with three branches, once you untangle the algebra, the alarm rings if **Switch A is OFF**, OR **Switch B is OFF**, OR **Switch C is OFF** ($\overline{A} + \overline{B} + \overline{C}$).
-- In other words, the **only** combination that keeps the alarm quiet ($Q = 0$) is when **ALL THREE switches are ON**: $(A, B, C) = (1, 1, 1)$!
-- Since our test input $(0, 0, 1)$ has both $A = 0$ and $B = 0$, the alarm immediately rings: **$Q = 1$**!
+Think of $Q$ as a **factory alarm with 3 trigger wires** connected to one bell (`OR`):
+- **Wire 1 ($\overline{C}$):** Rings whenever **Switch C is OFF** (`0`).
+- **Wire 2 ($\overline{A}B$):** Rings whenever **Switch A is OFF** (`0`) AND **Switch B is ON** (`1`).
+- **Wire 3 ($\overline{BC}(\overline{B + C})$):** Requires *not both B & C on* AND *both B & C OFF* -- which simply means **both B and C must be OFF** ($\overline{B}\overline{C}$)!
+
+Notice the funny trick: whenever **both B and C are OFF**, **C is already OFF**, so **Wire 1 ($\overline{C}$) is ALREADY ringing the bell!** Wire 3 never adds anything new -- you can snip it away completely, leaving just **$Q = \overline{C} + \overline{A}B$**!
+
+At $(A, B, C) = (0, 0, 1)$, Switch C is ON (`1`, so Wire 1 is quiet) and Switch B is OFF (`0`, so Wire 2 is quiet) -> the bell stays silent: **$Q = 0$**.
 
 ## Step-by-Step Verified Algebraic Simplification
 
 Start with the given expression:
 
-$$Q = \overline{C} + \overline{A}B + \overline{B}C(\overline{B} + \overline{C})$$
+$$Q = \overline{C} + \overline{A}B + \overline{BC}(\overline{B + C})$$
 
-1. **Distribute the third term:**
+1. **Apply De Morgan's Law to both full overbars:**
+   - $\overline{BC} = \overline{B} + \overline{C}$
+   - $\overline{B + C} = \overline{B} \cdot \overline{C}$
 
-$$\overline{B}C(\overline{B} + \overline{C}) = \overline{B}\overline{B}C + \overline{B}C\overline{C}$$
+   Substitute into $Q$:
 
-   Since $\overline{B}\overline{B} = \overline{B}$ (Idempotent Law) and $C\overline{C} = 0$ (Complement Law):
+$$Q = \overline{C} + \overline{A}B + (\overline{B} + \overline{C})(\overline{B}\cdot\overline{C})$$
 
-$$\overline{B}C(\overline{B} + \overline{C}) = \overline{B}C + 0 = \overline{B}C$$
+2. **Expand the product:**
 
-2. **Substitute back into $Q$:**
+$$(\overline{B} + \overline{C})(\overline{B}\cdot\overline{C}) = \overline{B}\overline{B}\overline{C} + \overline{B}\overline{C}\overline{C}$$
 
-$$Q = \overline{C} + \overline{A}B + \overline{B}C$$
+   Using the Idempotent Law ($\overline{B}\overline{B} = \overline{B}$ and $\overline{C}\overline{C} = \overline{C}$):
 
-3. **Apply the Redundancy / Absorption Law ($\overline{X} + XY = \overline{X} + Y$) on $\overline{C} + \overline{B}C$:**
+$$= \overline{B}\overline{C} + \overline{B}\overline{C} = \overline{B}\overline{C}$$
 
-$$\overline{C} + \overline{B}C = \overline{C} + \overline{B}$$
+3. **Substitute back and apply Absorption ($X + XY = X$):**
 
-   So:
+$$Q = \overline{C} + \overline{A}B + \overline{B}\overline{C} = \overline{C}(1 + \overline{B}) + \overline{A}B$$
 
-$$Q = \overline{C} + \overline{B} + \overline{A}B$$
+   Since $1 + \overline{B} = 1$:
 
-4. **Apply Absorption a second time on $\overline{B} + \overline{A}B$:**
-
-$$\overline{B} + \overline{A}B = \overline{B} + \overline{A}$$
-
-5. **Final Simplified Expression (by De Morgan's Law):**
-
-$$Q = \overline{A} + \overline{B} + \overline{C} = \overline{A \cdot B \cdot C}$$
+$$Q = \overline{C} \cdot 1 + \overline{A}B = \mathbf{\overline{C} + \overline{A}B}$$
 
 ## Direct Verification at $(A, B, C) = (0, 0, 1)$
 
-Always cross-check BOTH the original unsimplified formula AND the simplified formula:
+Cross-check BOTH the original expression and the simplified expression:
 
 - **Original expression:**
   - $\overline{C} = \overline{1} = 0$
   - $\overline{A}B = \overline{0} \cdot 0 = 1 \cdot 0 = 0$
-  - $\overline{B}C(\overline{B} + \overline{C}) = \overline{0} \cdot 1 \cdot (\overline{0} + \overline{1}) = 1 \cdot 1 \cdot (1 + 0) = \mathbf{1}$
-  - $Q = 0 + 0 + 1 = \mathbf{1}$
-- **Simplified expression ($\overline{A} + \overline{B} + \overline{C}$):**
-  - $Q = \overline{0} + \overline{0} + \overline{1} = 1 + 1 + 0 = \mathbf{1}$ (Exact match!)
+  - $\overline{BC} = \overline{0 \cdot 1} = \overline{0} = 1$
+  - $\overline{B + C} = \overline{0 + 1} = \overline{1} = 0$
+  - $\overline{BC}(\overline{B + C}) = 1 \cdot 0 = 0$
+  - $Q = 0 + 0 + 0 = \mathbf{0}$
+- **Simplified expression ($Q = \overline{C} + \overline{A}B$):**
+  - $Q = \overline{1} + (\overline{0} \cdot 0) = 0 + (1 \cdot 0) = \mathbf{0}$ (Exact match!)
 
-| $A$ | $B$ | $C$ | $\overline{C}$ | $\overline{A}B$ | $\overline{B}C(\overline{B}+\overline{C})$ | $Q$ |
+| $A$ | $B$ | $C$ | $\overline{A}$ | $\overline{C}$ | $\overline{A}B$ | $Q = \overline{C} + \overline{A}B$ |
 |---|---|---|---|---|---|---|
-| `0` | `0` | `1` | `0` | `0` | `1` | **`1`** |
+| `0` | `0` | `1` | `1` | `0` | `0` | **`0`** |
 
-## Simplified Logic Circuit Diagrams
+## Simplified Logic Circuit Diagram ($Q = \overline{C} + \overline{A}B$)
 
-**Option A — Basic Gates ($\overline{A} + \overline{B} + \overline{C}$):**
+Gates required: **2 NOT gates**, **1 2-input AND gate**, and **1 2-input OR gate**.
 
 ```text
 A ---[ NOT ]---+
-               |
-B ---[ NOT ]---+---[ 3-input OR ]---> Q = A' + B' + C'
-               |
-C ---[ NOT ]---+
-```
-
-**Option B — Single Universal Gate ($\overline{ABC}$ = 1 NAND Gate):**
-
-```text
-A ---+
-B ---+---[ 3-input NAND ]---> Q = (ABC)'
-C ---+
+       (A')    |
+               +---[ AND ]---+
+B -------------+    (A'B)    |
+                             +---[ OR ]---> Q = C' + A'B
+                             |
+C ---[ NOT ]-----------------+
+       (C')
 ```
 
 ## Exam Tips & Common Traps
 
-- **Careful With Complement Multiplication:** $\overline{B}C \cdot \overline{B} = \overline{B}C$ (because $\overline{B}\cdot\overline{B} = \overline{B}$). Never accidentally write $\overline{B}\overline{C}$ -- flipping $C$ to $\overline{C}$ produces the completely wrong answer `0` at `(0, 0, 1)`.
-- **Always Double-Check by Plugging Numbers Into the Original Formula:** Substituting `(0, 0, 1)` directly into the untouched question takes 5 seconds and catches any algebra slip immediately.
+- **Watch Continuous Overbars Carefully:** A single long bar over $\overline{BC}$ is a **NAND** ($\overline{B} + \overline{C}$), completely different from $\overline{B}C$ (bar only on $B$). Likewise, $\overline{B + C}$ is a **NOR** ($\overline{B}\overline{C}$), NOT $\overline{B} + \overline{C}$.
+- **Fast Intuition Shortcut for $\overline{BC}(\overline{B + C})$:** Whenever $\overline{B + C} = 1$, *both* $B$ and $C$ are `0`, which automatically guarantees $BC = 0 \implies \overline{BC} = 1$. Therefore, $\overline{BC}$ is redundant next to $\overline{B + C}$, so the product collapses immediately to $\overline{B + C} = \overline{B}\overline{C}$!
