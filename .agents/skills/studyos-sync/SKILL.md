@@ -22,13 +22,13 @@ Use this repository-specific skill whenever the user says they added new book pa
    - Stitch multi-page questions spanning facing pages into a single complete study card.
    - **Double Deduplication:** Skip visually duplicate photos of the same page (recording them in the manifest as `"status": "skipped"`) and never create duplicate cards for questions already in `content/`.
    - Independently solve and verify every question from first principles (never quote/critique book solutions or mention `Compact IT` / textbook names / `sourcePage`).
-   - Write every card in **Two-Speed Story-First** format:
-     1. Frontmatter `quickSummary`: **2–3 punchy plain-text lines** for 2-day exam-eve rapid skimming.
+   - Write every card using the **Two-Speed Full-Story Teacher Architecture** (never half-story / half-jargon!):
+     1. Frontmatter `quickSummary`: **2–3 punchy plain-text lines** for the closed-by-default 2-day exam-eve accordion.
      2. `## Problem Statement` (mandatory opening section on every `written` card -- spoiler-free question prompt only).
-     3. **Real-Life Story First** (mandatory for every major concept and every sub-part BEFORE formal definitions, formulas, or code).
-     4. Step-by-Step Verified Solution (small-number dry-run, ASCII diagram, clean code/SQL, comparison table).
-     5. Written Exam Angle & Exam-Ready MCQ Traps.
-     6. Story-anchored 1-line `memoryHook` in frontmatter.
+     3. **Act 1 -- Full Real-Life Story First (Zero IT Jargon, Simple English):** Complete, unhurried everyday story playing out the full problem, how the solution works, and why alternatives fail before introducing technical acronyms.
+     4. **Act 2 -- Story-to-IT Bridge Table:** Connects every element from the story cleanly to its exact IT terminology.
+     5. **Act 3 -- Complete Technical Concept, Proof, Walkthrough & Why / Why Not:** Worked math proofs, line-by-line code/SQL/algorithm dry-runs, ASCII diagrams, comparison tables, and clear reasoning.
+     6. **Act 4 -- Written Exam Blueprint & Exam-Ready MCQ Traps** + story-anchored 1-line `memoryHook` in frontmatter.
    - **Auto-Extract Tricky Concepts:** Extract newly encountered forgettable/high-trap terminology into `content/<track>/concepts/<track>-concept-<slug>.md` (`subject: concepts`, `itemType: concept`, `category: concept-note`, 2-line real-life story in `quickSummary`) — skipping any concept already covered.
    - Map `track` / `trackLabel` automatically using Prostuti's Subject-First govt-job taxonomy: `ict` (`ICT & Computer`), `bangla` (`Bangla`), `english` (`English`), `math` (`Mathematics`), `gk-bd` (`Bangladesh Affairs`), or `gk-intl` (`International Affairs`).
 2. Update `content/.ingestion-manifest.json` with every processed/skipped image's lowercase hex `sha256` entry and updated `lastRunAt` ISO timestamp.

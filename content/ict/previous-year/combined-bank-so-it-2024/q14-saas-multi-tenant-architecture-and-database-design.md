@@ -17,9 +17,9 @@ examAuthority: BIBM
 questionOrder: 14
 hasErrata: false
 inMistakeVault: true
-quickSummary: "1. SaaS (Software as a Service) delivers cloud-hosted software over a browser/API on subscription (e.g., Shopify, Gmail); Multi-Tenancy is the architectural pattern that lets ONE single SaaS software instance serve thousands of customers (tenants) with logical data isolation.\n2. Multi-tenancy slashes hardware/maintenance costs and enables instant global updates, but introduces Noisy Neighbor contention, larger security blast radius, and limited per-tenant customization.\n3. For a multi-vendor e-commerce marketplace (like Daraz/Amazon where shoppers search across ALL vendors), a Single Shared Database with strict vendor_id isolation + Row-Level Security (or Hybrid: Shared DB for standard vendors + Separate DB for massive enterprise tenants) is the optimal choice!"
-memoryHook: "SaaS = renting a ready apartment instead of building a house; Multi-Tenancy = one apartment building sharing plumbing & roof (cheap, easy upgrades) with locked doors per family. Marketplace e-commerce needs cross-vendor search -> Single Shared DB (with vendor_id + RLS), upgrading only mega-vendors to Silo DBs."
-version: 1
+quickSummary: "1. SaaS (Software as a Service) delivers cloud-hosted software over a browser/API on subscription (e.g., Shopify, Gmail); Multi-Tenancy is the underlying architecture letting ONE single running software instance serve thousands of customers (tenants) with strict logical isolation.\n2. Multi-tenancy slashes hardware/operational costs and enables instant global upgrades, but creates Noisy Neighbor contention, larger security blast radius, and limited per-tenant customization.\n3. For a multi-vendor e-commerce marketplace (unified search & single cart across sellers), choose a Single Shared Database (Pool) hardened with vendor_id partitioning + Row-Level Security (RLS), evolving to a Hybrid (Pool + Silo) model only for mega-enterprise vendors needing physical isolation."
+memoryHook: "Renting a ready-to-live apartment = SaaS; one smart tower sharing plumbing and elevators across 500 locked flats = Multi-Tenancy. One giant unified mall directory beats 5,000 separate locked warehouses -> Single Shared DB (+ vendor_id & RLS) wins for multi-vendor marketplaces!"
+version: 2
 tags:
   - cloud-computing
   - saas
@@ -36,20 +36,56 @@ tags:
 
 ---
 
-## Part 1: SaaS, Multi-Tenancy & How They Relate
+## 1. The Full Real-Life Story First (Zero IT Jargon)
 
-### Story Analogy: Renting Apartments in One Smart Tower
+**Scene 1: Buying Land vs. Renting an Apartment in One Shared Smart Tower**
 
-Suppose 500 families want to live in Dhaka:
-- **Traditional On-Premise Software** = every family buys its own plot of land, hires its own bricklayers, installs its own generator, and fixes its own roof (**expensive, slow, duplicated effort**).
-- **SaaS (Software as a Service)** = renting a **fully furnished, ready-to-move-in apartment** over a monthly subscription -- the landlord handles electricity, security, elevators, and plumbing repairs while you simply walk in and live!
-- **Multi-Tenant Architecture** = the **blueprint of the apartment building itself**: **one** building structure, **one** water pump, and **one** maintenance crew efficiently serve all 500 families (**tenants**), while locked doors and separate unit numbers guarantee that Family #204 can never walk into Family #309's living room (**data isolation**)!
+Suppose 500 families move to a busy city and need a place to live. In the old days, every single family had to buy its own separate plot of land, hire bricklayers, dig its own water well, install its own backup generator, and fix its own leaking roof. That took months of setup, wasted enormous money, and forced every family to become a part-time plumber and electrician!
 
-### Definitions & Relationship
+Then a clever property company launches a modern service: **ready-to-move-in furnished apartments rented for a flat monthly fee**. You just sign up, receive your key, and walk in -- electricity, water pumps, security guards, elevator maintenance, and roof repairs are 100% handled by the landlord.
 
-- **SaaS (Software as a Service):** A cloud delivery model where a provider hosts, operates, patches, and scales an application in the cloud and delivers it to customers over the internet via a web browser or API (e.g., Gmail, Salesforce, Shopify, Microsoft 365). Customers pay a subscription instead of buying/managing servers.
-- **Multi-Tenant Architecture:** A software architecture where a **single running instance** of an application (and often shared compute/database infrastructure) serves **multiple independent customer organizations ("tenants")**, keeping each tenant's data, configurations, and access strictly segregated.
-- **How They Are Related:** **SaaS is the business/delivery model ("what you sell")**, while **Multi-Tenancy is the core engineering architecture ("how SaaS scales profitably")**. Almost all modern SaaS platforms rely on multi-tenancy so they can onboard thousands of customers at near-zero marginal infrastructure cost and deploy one bug fix to everyone simultaneously.
+Now ask yourself: *how can the landlord afford to rent apartments so cheaply to all 500 families?* Because of how the building is engineered! Instead of building 500 separate little bungalows with 500 roofs and 500 generators, the landlord builds **one single tall apartment tower** where all 500 families share the same foundation, main water pipes, elevators, and maintenance crew -- while **strong locked apartment doors and private flat numbers** ensure that Family #204 can never wander into Family #309's bedroom or read their mail!
+
+Notice both sides of living in a shared tower:
+- **What is amazing:** Monthly rent is tiny, adding Family #501 takes five minutes (just hand them a key), and if the landlord upgrades the building's fire alarms or rooftop solar panels, **all 500 families get the upgrade on the exact same afternoon**!
+- **What can go wrong:**
+  1. **The Loud Neighbor:** If Family #204 throws a massive 300-guest wedding party and leaves every tap running, water pressure drops and the elevator jams for Family #309!
+  2. **Master-Key Slip-Up:** If a careless maintenance worker accidentally mis-cuts a door lock or forgets to check a flat number, one resident might peek into another family's locker.
+  3. **No Knocking Down Walls:** Family #204 cannot demand to rebuild the concrete pillars or move the elevator shaft just for themselves -- everyone must live within the building's standard layout.
+  4. **Tricky Individual Repairs:** Rewinding a pipe leak inside one shared stack without disturbing neighboring flats takes extra care.
+
+**Scene 2: Designing a 5,000-Shop Mega-Mall -- One Unified Catalog vs. 5,000 Separate Locked Warehouses**
+
+Now imagine you are building a huge **multi-shop marketplace** (like a grand shopping mall with 5,000 independent shopkeepers). Picture how a real shopper behaves: she walks in looking for *"black running shoes"*, wants to compare prices across **all 5,000 shops in one instant glance**, drops a pair of shoes from **Shop #12** and a backpack from **Shop #488** into **one single shopping trolley**, and pays **once** at a single checkout counter!
+
+You now face a massive layout choice for storing every shop's inventory ledger:
+- **Option A (5,000 Completely Separate Locked Warehouses):** Every shop gets its own separate brick warehouse across town with its own ledger book and its own security guard. Isolation is absolute -- Shop #12's ledger can never touch Shop #488's! *However*, imagine what happens when a shopper asks *"Show me all running shoes under 2,000 taka!"* Your staff must sprint to **all 5,000 separate warehouses**, open 5,000 separate ledgers, copy down every shoe, and merge them by hand! Worse, whenever the mall introduces a new rule (like adding a *"Warranty Period"* column to every product tag), your maintenance crew has to drive to 5,000 separate buildings and edit 5,000 separate books!
+- **Option B (One Giant Shared Central Ledger with Strict Shop-ID Stamps & Automated Guardrails):** All 5,000 shops record their items inside **one well-organized central warehouse ledger**, where every single line is permanently stamped with its exact **Shop Number**, and an ironclad automatic clerk refuses to hand Shop #12 any line that does not carry stamp `#12`. Now a shopper searching *"black running shoes"* gets a complete cross-shop answer in **one blink**, pays for items from 4 different shops in one clean receipt, onboarding Shop #5,001 takes two seconds, and updating the catalog format happens once in one place! And if one gigantic flagship supermarket chain later joins and pays extra for its own private wing so its massive Black Friday rush never slows small shops down, you can give *just that giant VIP* a private side warehouse while keeping the other 4,999 shops smoothly inside the shared central warehouse!
+
+---
+
+## 2. Connecting the Story to Real IT Terms
+
+| In the Story | Exact IT Term & What It Does |
+|---|---|
+| **Renting a furnished apartment on monthly subscription** | **SaaS (Software as a Service)** -- cloud delivery model providing ready-to-use applications over a browser/API (e.g., Gmail, Salesforce, Shopify) with provider-managed infrastructure. |
+| **One tall tower sharing roof, plumbing & crew across 500 locked flats** | **Multi-Tenant Architecture** -- a single running software instance and shared infrastructure serving multiple independent customer organizations (**tenants**) with strict logical isolation. |
+| **Locked doors & flat numbers separating families** | **Tenant Isolation (`tenant_id` / `vendor_id` + Row-Level Security / RLS)** -- enforces that Tenant A can only ever read or mutate Tenant A's rows. |
+| **Family #204's wedding party hogging the elevator & water** | **Noisy Neighbor Problem** -- one heavy tenant consuming disproportionate shared CPU, RAM, or disk IOPS and slowing down co-located tenants. |
+| **One mis-cut master key exposing another flat** | **Security Blast Radius / Cross-Tenant Data Leakage** -- a missing `WHERE vendor_id = ?` bug or misconfigured policy exposing another tenant's records. |
+| **One giant shared central ledger stamped with Shop Numbers** | **Single Shared Database (Pool Model)** -- all vendors share one database and schema, distinguished by a mandatory `vendor_id` partition/foreign key. |
+| **5,000 completely separate locked brick warehouses** | **Separate Database per Vendor (Silo Model)** -- every tenant gets its own dedicated physical/logical database instance (maximum isolation, maximum ops overhead). |
+| **Shared warehouse for 4,999 shops + private wing for 1 mega VIP** | **Hybrid Multi-Tenant Model (Pool + Silo)** -- standard tenants share a Pooled DB while massive or heavily regulated enterprise tenants pay for isolated Silo DBs. |
+
+---
+
+## 3. Full Technical Explanation, Proof, Walkthrough & Why / Why Not
+
+### Part 1: Definitions & How SaaS and Multi-Tenancy Relate
+
+- **SaaS (Software as a Service):** A cloud computing delivery model where a vendor hosts, operates, secures, patches, and scales an application in the cloud and delivers it to end-users over the internet (web browser or API) on a subscription or pay-as-you-go basis. Users never purchase servers, install patches, or manage databases.
+- **Multi-Tenant Architecture:** A software architecture in which a **single shared software instance** (and often shared compute/storage tiers) serves **multiple distinct customer organizations ("tenants")**, logically isolating each tenant's data, authentication, and settings so each feels as though it has its own private app.
+- **How They Are Related:** **SaaS is the business/delivery model ("how software is delivered and sold")**, whereas **Multi-Tenancy is the core engineering architecture ("how SaaS scales profitably")**. While a SaaS product *could* technically spin up a separate single-tenant server per customer, almost every scalable SaaS platform uses multi-tenancy to keep marginal hosting costs near zero and roll out updates to thousands of subscribers simultaneously.
 
 ```
               [ SaaS Web App (Single Shared Codebase & App Tier) ]
@@ -57,64 +93,57 @@ Suppose 500 families want to live in Dhaka:
          (Tenant A: TechShop)   (Tenant B: FashionHub)   (Tenant C: BookMart)
                    \                   |                   /
             +-------------------------------------------------------+
-            |  Isolation Layer (Tenant ID / RLS / Separate DBs)     |
+            |  Data Isolation Layer (vendor_id + RLS / Silo DBs)    |
             +-------------------------------------------------------+
 ```
 
----
-
-## Part 2: Advantages & Disadvantages of Multi-Tenancy
+### Part 2: Advantages & Disadvantages of Multi-Tenancy
 
 | Advantages of Multi-Tenancy | Disadvantages of Multi-Tenancy |
 |---|---|
-| **1. Cost Efficiency & High Resource Utilization:** Sharing servers, RAM, and DB engines drastically lowers hardware, power, licensing, and subscription costs. | **1. Security & Data Leakage Risk (Blast Radius):** A missing `WHERE tenant_id = ?` bug or misconfiguration could expose one tenant's data to another! |
-| **2. Instant, Effortless Updates & Maintenance:** Patching a security bug or shipping a new feature updates **one** codebase once and benefits all tenants immediately. | **2. "Noisy Neighbor" Problem:** If Tenant A runs a massive flash sale or heavy query, it can hog shared CPU/I/O and slow down Tenant B. |
-| **3. Fast Onboarding & Elastic Scalability:** Adding a new vendor takes milliseconds (inserting a metadata row) rather than provisioning brand-new servers. | **3. Limited Per-Tenant Customization:** All tenants share the same core schema/code, limiting deep structural changes or custom upgrade schedules. |
-| **4. Cross-Tenant Analytics & Economies of Scale:** Providers can easily aggregate platform-wide metrics, fraud detection models, and monitoring. | **4. Complex Backup/Restore & Compliance:** Restoring just *one* tenant to yesterday without affecting others is trickier in a shared DB; strict banks/regulators may demand dedicated infrastructure. |
+| **1. Lower Cost & High Utilization:** Pooling servers, RAM, licenses, and DBA labor across hundreds/thousands of tenants slashes infrastructure cost and subscription prices. | **1. Security & Data Leakage Risk (Blast Radius):** A single authorization flaw or omitted `WHERE tenant_id = ?` clause can accidentally expose one tenant's confidential data to another. |
+| **2. Instant Global Updates & Easy Maintenance:** Deploying a security patch or new feature updates **one** codebase once, instantly protecting and upgrading every tenant. | **2. "Noisy Neighbor" Performance Contention:** A traffic spike, flash sale, or unoptimized bulk query by one tenant can exhaust shared CPU, memory, or IOPS and degrade performance for all co-located tenants. |
+| **3. Rapid Onboarding & Elasticity:** Onboarding a new vendor takes milliseconds (inserting a metadata row) instead of provisioning servers and databases manually. | **3. Limited Per-Tenant Customization:** Tenants share one core codebase and release cadence, making bespoke schema edits or custom upgrade freeze windows difficult. |
+| **4. Unified Monitoring & Cross-Tenant Analytics:** Aggregating platform health, fraud patterns, and usage analytics is simple from one central platform. | **4. Complex Per-Tenant Restore & Strict Compliance:** Point-in-time recovery for just *one* tenant without rolling back neighbors is tricky in a shared DB; strict banks/regulators sometimes mandate physical isolation. |
+
+### Part 3: Database Architecture Choice for a Multi-Vendor E-Commerce Platform
+
+In multi-tenant database design, there are three classic patterns: **Pool** (Single Shared DB, Shared Schema with `vendor_id`), **Bridge** (Single Shared DB, Separate Schemas per vendor), and **Silo** (Separate Database per vendor). The prompt asks us to decide between **Single Shared Database (Pool)** and **Separate Database per Vendor (Silo)**.
+
+| Evaluation Criterion | Single Shared Database (Pool: `vendor_id`) | Separate Database per Vendor (Silo) |
+|---|---|---|
+| **Unified Marketplace Search & Multi-Vendor Cart** | **Native & Fast!** Single SQL query searches across all vendors, combines items from multiple vendors in one cart, and commits checkout atomically (**ACID**). | **Very Difficult!** Searching or checking out across 5,000 DBs requires distributed cross-DB orchestration, external search engines, and two-phase/saga transactions. |
+| **Operational & Migration Overhead** | **Low:** One DB cluster to back up, patch, tune, pool connections for, and migrate (`ALTER TABLE` runs once!). | **Extreme:** Running schema migrations, connection pools, and backup monitoring across 10,000 separate databases becomes unmanageable and costly. |
+| **Cost & Fast Seller Onboarding** | **Lowest cost:** Adding a new seller is just `INSERT INTO vendors (...)`. | **Highest cost:** Each new seller incurs dedicated DB memory, storage, and provisioning overhead. |
+| **Data Isolation & Blast Radius** | **Logical isolation** (requires disciplined query scoping + database-enforced **Row-Level Security / RLS**). | **Physical isolation** (strongest blast-radius barrier; trivial single-vendor backup/restore). |
+| **Handling Mega-Vendors (Noisy Neighbor)** | Needs composite indexing `(vendor_id, ...)`, Redis caching, read replicas, and eventually horizontal sharding. | Trivially place a massive vendor on its own larger hardware tier without affecting small sellers. |
+
+#### Clear Recommendation & Engineering Blueprint
+
+For a **multi-vendor e-commerce marketplace** (like Amazon or Daraz), I will choose the **Single Shared Database (Pool) Architecture** as the primary architecture -- **hardened with strict `vendor_id` scoping, PostgreSQL Row-Level Security (RLS), and composite indexing** -- with an evolutionary **Hybrid (Pool + Silo)** tier if massive enterprise vendors emerge:
+
+1. **Core Marketplace Fit:** Shoppers browse across *all* vendors simultaneously, filter/sort globally, and pay for multi-vendor carts in a single ACID transaction (order + split vendor payouts + inventory deduction). A shared database makes these foundational e-commerce workflows fast, simple, and consistent.
+2. **Operational Scalability:** Supporting 50,000+ small and medium sellers is financially and operationally viable only when they share connection pools, schema migrations, and monitoring inside a single (or sharded) database cluster.
+3. **Mitigating Shared-DB Risks:**
+   - **Preventing Data Leaks:** Enforce **Row-Level Security (RLS)** at the database engine level (`CREATE POLICY vendor_isolation ON orders USING (vendor_id = current_setting('app.current_vendor_id')::int);`) so even a buggy application query can never leak another vendor's rows.
+   - **Preventing Noisy Neighbors:** Create composite indexes leading with `vendor_id` (e.g., `(vendor_id, created_at)`), apply API rate limiting per vendor, offload product search/reads to **Redis + Read Replicas**, and partition/shard horizontally as total traffic grows.
+4. **Hybrid Upgrade Path:** If the business later signs a top-1% enterprise brand demanding contractual physical isolation or massive dedicated IOPS (or if the app is instead a **Shopify-style independent-storefront SaaS** where stores never share carts), isolate *only* those premium tenants into dedicated **Silo** databases while keeping the remaining 99% in the shared **Pool**.
+
+### Why This Works & Why Not Other Approaches
+
+- **Why NOT Separate Databases per Vendor for a Marketplace?** Maintaining 10,000 separate database connection pools exhausts server RAM even when 9,500 small shops are completely idle! Worse, a customer checking out with 3 items from 3 different vendors cannot use a standard local ACID transaction across 3 separate databases, risking partial payments or oversold stock.
+- **Why NOT blindly dump everyone in a Single Shared DB without RLS and Rate Limits?** Relying purely on developers never forgetting `WHERE vendor_id = ?` is a ticking security time bomb -- database-enforced **RLS** plus per-tenant rate quotas close both the security gap and the Noisy Neighbor risk!
 
 ---
 
-## Part 3: Database Architecture Choice for a Multi-Vendor E-Commerce Platform
+## 4. Written Exam Blueprint & Common Traps
 
-### Story Analogy: One Unified Shopping Mall Catalog vs. 5,000 Locked Warehouses
+### Full-Marks Written Structure
+1. **Definitions + Relationship (2-3 marks):** Define **SaaS** and **Multi-Tenant Architecture** crisply, then state their link in 2 lines (*SaaS = cloud delivery/subscription model; Multi-Tenancy = underlying engineering pattern making SaaS scalable & economical*).
+2. **Multi-Tenancy Pros & Cons (3 marks):** List **4 Advantages** (Cost efficiency, Instant updates, Fast onboarding, Analytics) and **4 Disadvantages** (Security blast radius, **Noisy Neighbor**, Limited customization, Complex single-tenant restore/compliance).
+3. **Database Choice & Justification (4-5 marks):** Compare **Single Shared DB (Pool)** vs. **Separate DB per Vendor (Silo)** in a 4-row table -> give a decisive verdict (**Single Shared DB** with `vendor_id` + **RLS** for unified search/cart/ACID/ops efficiency) -> add 2 bonus lines showing seniority by mentioning **Hybrid (Pool + Silo)** for massive/regulated enterprise vendors.
 
-Think about how a customer shops on a **multi-vendor e-commerce marketplace** (like Amazon or Daraz):
-- A shopper types *"wireless mouse"* in the search bar, adds a mouse from **Vendor A** and a notebook from **Vendor B** into **one unified cart**, checks out in **one payment**, and views cross-vendor ratings!
-- If every vendor's products lived in **5,000 completely separate databases**, searching *"wireless mouse"* would require querying 5,000 separate databases at once -- a performance nightmare!
-
-### Side-by-Side Comparison: Single Shared DB (Pool) vs. Separate DB per Vendor (Silo)
-
-| Criterion | Single Shared Database (Pool Model: `vendor_id` column) | Separate Database per Vendor (Silo Model) |
-|---|---|---|
-| **Cross-Vendor Marketplace Features** | **Effortless!** Single SQL query powers unified search, shared shopping cart, global checkout, and platform analytics. | **Very hard!** Requires distributed cross-DB joins, external search indexes (Elasticsearch), and complex aggregation pipelines. |
-| **Operational & Cost Overhead** | **Low:** Manage, patch, monitor, and pool connections for 1 database cluster even with 50,000 vendors. | **Very High:** Running schema migrations, backups, and connection pools across thousands of DBs becomes an operational nightmare. |
-| **Data Isolation & Security** | **Logical isolation** (requires disciplined `vendor_id` scoping + PostgreSQL **Row-Level Security / RLS**). | **Physical isolation** (strongest blast-radius containment; zero chance of cross-vendor SQL leaks). |
-| **Noisy Neighbor & Independent Scaling** | Needs indexing, rate limiting, read replicas, or horizontal sharding to stop mega-vendors slowing small ones. | Easy to give a huge vendor a bigger dedicated DB server or custom backup/restore window. |
-
-### Final Architectural Recommendation & Justification
-
-For a **multi-vendor e-commerce marketplace**, I would choose the **Single Shared Database (Pool) Architecture** as the primary foundation -- **hardened with strict `vendor_id` partitioning, Row-Level Security (RLS), and indexing** -- and evolve to a **Hybrid (Pool + Silo) Model** at massive scale:
-
-1. **Why Single Shared Database Wins for Multi-Vendor E-Commerce:**
-   - **Unified Shopper Experience:** Shoppers constantly browse, filter, compare prices, and combine orders across *multiple vendors in one transaction*. A shared relational database keeps orders, payments, inventory, and customers transactionally consistent (**ACID**).
-   - **Massive Vendor Scalability:** Onboarding 10,000+ small/medium sellers requires only inserting a row in the `vendors` table rather than spinning up 10,000 database instances.
-   - **Simple Schema Evolution & Analytics:** Adding a new product attribute (`warranty_months`) runs one migration instead of 10,000, and platform-wide sales/fraud analytics work natively.
-2. **How We Mitigate Its Weaknesses:**
-   - Enforce **Row-Level Security (RLS)** at the database engine level so application bugs cannot leak Vendor A's orders to Vendor B.
-   - Use **composite indexes `(vendor_id, product_id)`**, caching (Redis), read replicas, and eventually **horizontal sharding** by `vendor_id` / region if volume outgrows one cluster.
-3. **When to Upgrade to Separate Databases (Hybrid Option):**
-   - If the platform is instead a **Shopify-style independent-storefront SaaS** (where stores never share carts) OR serves **enterprise/regulated vendors** paying premium tiers for strict physical isolation and custom SLAs, place those top 1% enterprise tenants in **dedicated Silo databases** while keeping the 99% standard vendors in the shared Pool!
-
-## Written Exam Angle (Full-Marks Structure)
-
-1. **Define SaaS** (cloud-hosted subscription software over browser/API) and **Multi-Tenancy** (single instance serving multiple isolated tenants).
-2. **State their relationship in 2 lines** (SaaS = delivery model; Multi-tenancy = underlying architecture that makes SaaS cost-effective).
-3. **List 4 Advantages & 4 Disadvantages** of multi-tenancy (be sure to mention **Noisy Neighbor** and **Blast Radius**!).
-4. **Compare Single Shared DB vs. Separate DB per Vendor** in a clean 4-row table.
-5. **Give a clear, decisive verdict** (**Single Shared DB** with `vendor_id` + RLS for a multi-vendor marketplace, explaining unified catalog/cart/cost benefits + mentioning the **Hybrid** approach for enterprise tenants).
-
-## Exam Tips & Common MCQ Traps
-
-- **Three Multi-Tenant DB Patterns:** (1) **Pool** = Shared DB, Shared Schema (`tenant_id` column); (2) **Bridge** = Shared DB, Separate Schemas per tenant; (3) **Silo** = Separate DB per tenant (highest isolation, highest cost).
-- **SaaS vs. PaaS vs. IaaS Quick Check:** **IaaS** gives you raw VMs/networks (AWS EC2); **PaaS** gives you an app runtime/DB platform to deploy your own code (Heroku, Firebase); **SaaS** gives you the finished ready-to-use app (Gmail, Salesforce).
-- **Noisy Neighbor Trap:** Always remember this exact cloud term -- it refers to one heavy tenant starving co-located tenants of shared CPU, memory, or disk IOPS.
+### High-Yield Exam Traps
+- **Three Multi-Tenant DB Models (MCQ Favorite):** **Pool** = Shared DB, Shared Schema (`tenant_id` column); **Bridge** = Shared DB, Separate Schema per tenant; **Silo** = Separate DB per tenant (highest isolation, highest cost).
+- **SaaS vs. PaaS vs. IaaS:** **IaaS** = raw virtual servers/networking (AWS EC2); **PaaS** = managed runtime/platform to deploy your own code (Heroku, Cloud Run); **SaaS** = complete end-user software (Gmail, Salesforce).
+- **Noisy Neighbor Term:** Always name-drop **"Noisy Neighbor"** when listing multi-tenancy disadvantages -- graders specifically scan for that exact industry term!
