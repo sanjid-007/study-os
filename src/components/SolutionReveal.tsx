@@ -4,8 +4,16 @@ import { useState, type ReactNode } from "react";
 import { ChevronDown, ChevronUp, Eye, EyeOff, Zap } from "lucide-react";
 import { CopyButton } from "@/components/CopyButton";
 
+export interface SolutionDropdownSection {
+  id: string;
+  title: string;
+  content: ReactNode;
+}
+
 interface SolutionRevealProps {
-  children: ReactNode;
+  children?: ReactNode;
+  preamble?: ReactNode;
+  sections?: SolutionDropdownSection[];
   footer?: ReactNode;
   hasPrompt: boolean;
   copyText?: string;
@@ -15,6 +23,8 @@ interface SolutionRevealProps {
 
 export function SolutionReveal({
   children,
+  preamble,
+  sections,
   footer,
   hasPrompt,
   copyText,
@@ -23,6 +33,33 @@ export function SolutionReveal({
 }: SolutionRevealProps) {
   const [quickOpen, setQuickOpen] = useState(false);
   const [open, setOpen] = useState(defaultOpen);
+  const [openSections, setOpenSections] = useState<Record<string, boolean>>({});
+
+  const useAccordionSections = Boolean(sections && sections.length >= 2);
+  const allSectionsOpen =
+    useAccordionSections &&
+    sections !== undefined &&
+    sections.every((sec) => Boolean(openSections[sec.id]));
+
+  const toggleSection = (id: string) => {
+    setOpenSections((prev) => ({
+      ...prev,
+      [id]: !prev[id],
+    }));
+  };
+
+  const toggleAllSections = () => {
+    if (!sections) return;
+    if (allSectionsOpen) {
+      setOpenSections({});
+    } else {
+      const next: Record<string, boolean> = {};
+      for (const sec of sections) {
+        next[sec.id] = true;
+      }
+      setOpenSections(next);
+    }
+  };
 
   return (
     <div className="flex flex-col gap-3">
@@ -122,7 +159,7 @@ export function SolutionReveal({
               {!open ? (
                 <span className="block text-xs leading-[18px] text-[var(--ink-muted)]">
                   {hasPrompt
-                    ? "Click to reveal story intuition, worked solution & memory hook"
+                    ? "Click to open collapsible Story, IT Terms, Technical Proof & Exam Blueprint"
                     : "Click to reveal full story explanation, examples & memory hook"}
                 </span>
               ) : null}
@@ -154,22 +191,94 @@ export function SolutionReveal({
         </button>
 
         {open ? (
-          <div className="flex flex-col gap-6 border-x border-b border-[var(--hairline)] bg-[var(--canvas)] p-6 sm:p-7">
-            {copyText ? (
-              <div className="flex items-center justify-between gap-3 border-b border-[var(--hairline)] pb-3">
+          <div className="flex flex-col gap-5 border-x border-b border-[var(--hairline)] bg-[var(--canvas)] p-5 sm:p-6">
+            {copyText || useAccordionSections ? (
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--hairline)] pb-3">
                 <span className="font-mono text-[10px] leading-[14px] font-medium tracking-[0.08em] text-[var(--ink-muted)] uppercase">
                   SOLUTION &amp; EXPLANATION
+                  {useAccordionSections && sections
+                    ? ` \u00b7 ${String(sections.length).padStart(2, "0")} SECTIONS`
+                    : ""}
                 </span>
-                <CopyButton
-                  text={copyText}
-                  label="Copy Answer"
-                  ariaLabel="Copy solution and explanation"
-                  variant="subtle"
-                />
+
+                <div className="flex items-center gap-2">
+                  {useAccordionSections ? (
+                    <button
+                      type="button"
+                      onClick={toggleAllSections}
+                      className="inline-flex cursor-pointer items-center rounded-sm border border-[var(--hairline)] bg-[var(--surface)] px-2 py-1 font-mono text-[10px] leading-[14px] font-medium tracking-[0.08em] text-[var(--ink-muted)] uppercase transition-colors duration-100 ease-out hover:border-[var(--hairline-strong)] hover:bg-[var(--surface-hover)] hover:text-[var(--ink)]"
+                    >
+                      {allSectionsOpen ? "Collapse All" : "Expand All"}
+                    </button>
+                  ) : null}
+
+                  {copyText ? (
+                    <CopyButton
+                      text={copyText}
+                      label="Copy Answer"
+                      ariaLabel="Copy solution and explanation"
+                      variant="subtle"
+                    />
+                  ) : null}
+                </div>
               </div>
             ) : null}
 
-            {children}
+            {useAccordionSections && sections ? (
+              <div className="flex flex-col gap-2.5">
+                {preamble ? <div>{preamble}</div> : null}
+
+                {sections.map((section, idx) => {
+                  const isSectionOpen = Boolean(openSections[section.id]);
+                  const hasLeadingNumber = /^\d+\.\s+/.test(section.title);
+                  const displayTitle = hasLeadingNumber
+                    ? section.title
+                    : `${idx + 1}. ${section.title}`;
+
+                  return (
+                    <div
+                      key={section.id}
+                      className="rounded-none border border-[var(--hairline)] bg-[var(--surface)]"
+                    >
+                      <button
+                        type="button"
+                        aria-expanded={isSectionOpen}
+                        onClick={() => toggleSection(section.id)}
+                        className="flex w-full cursor-pointer items-center justify-between gap-3 px-4 py-3 text-left transition-colors duration-100 ease-out hover:bg-[var(--surface-hover)] focus-visible:outline focus-visible:outline-1 focus-visible:outline-[var(--ink)] focus-visible:outline-offset-2"
+                      >
+                        <span className="font-mono text-[12px] leading-[18px] font-medium tracking-[0.05em] text-[var(--ink)] uppercase">
+                          {displayTitle}
+                        </span>
+                        <div className="flex shrink-0 items-center gap-2">
+                          <span className="rounded-sm border border-[var(--hairline)] bg-[var(--surface-elevated)] px-1.5 py-0.5 font-mono text-[10px] leading-[14px] font-medium tracking-[0.08em] text-[var(--ink-muted)] uppercase">
+                            {isSectionOpen ? "HIDE" : "OPEN"}
+                          </span>
+                          {isSectionOpen ? (
+                            <ChevronUp
+                              className="h-3.5 w-3.5 text-[var(--ink-muted)]"
+                              aria-hidden="true"
+                            />
+                          ) : (
+                            <ChevronDown
+                              className="h-3.5 w-3.5 text-[var(--ink)]"
+                              aria-hidden="true"
+                            />
+                          )}
+                        </div>
+                      </button>
+
+                      {isSectionOpen ? (
+                        <div className="border-t border-[var(--hairline)] bg-[var(--canvas)] px-5 py-4 sm:px-6">
+                          {section.content}
+                        </div>
+                      ) : null}
+                    </div>
+                  );
+                })}
+              </div>
+            ) : (
+              children
+            )}
 
             {footer}
           </div>

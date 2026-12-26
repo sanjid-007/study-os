@@ -22,7 +22,7 @@ Use this repository-specific skill whenever the user says they added new book pa
    - Stitch multi-page questions spanning facing pages into a single complete study card.
    - **Double Deduplication:** Skip visually duplicate photos of the same page (recording them in the manifest as `"status": "skipped"`) and never create duplicate cards for questions already in `content/`.
    - Independently solve and verify every question from first principles (never quote/critique book solutions or mention `Compact IT` / textbook names / `sourcePage`).
-   - Write every card using the **Two-Speed Full-Story Teacher Architecture** (never half-story / half-jargon!):
+   - Write every card in **clear, simple, plain everyday English** across all sections using the **Two-Speed Full-Story Teacher Architecture** (never half-story / half-jargon, and always use clean `## ` headings for Acts 1–4 so Prostuti renders each as an individual collapsible dropdown!):
      1. Frontmatter `quickSummary`: **2–3 punchy plain-text lines** for the closed-by-default 2-day exam-eve accordion.
      2. `## Problem Statement` (mandatory opening section on every `written` card -- spoiler-free question prompt only).
      3. **Act 1 -- Full Real-Life Story First (Zero IT Jargon, Simple English):** Complete, unhurried everyday story playing out the full problem, how the solution works, and why alternatives fail before introducing technical acronyms.

@@ -8,16 +8,27 @@ interface MarkdownRendererProps {
 }
 
 const markdownComponents: Components = {
+  h1: ({ children }) => (
+    <h1 className="mt-7 mb-3 font-serif text-2xl leading-[1.2] font-normal tracking-[-0.015em] text-[var(--ink)] first:mt-0">
+      {children}
+    </h1>
+  ),
   h2: ({ children }) => (
     <h2 className="mt-9 mb-4 border-b border-[var(--hairline)] pb-2 font-mono text-[12px] leading-[16px] font-medium tracking-[0.08em] text-[var(--ink-muted)] uppercase first:mt-0">
       {children}
     </h2>
   ),
   h3: ({ children }) => (
-    <h3 className="mt-6 mb-2.5 font-sans text-base leading-[24px] font-medium tracking-[-0.01em] text-[var(--ink)]">
+    <h3 className="mt-6 mb-2.5 font-sans text-base leading-[24px] font-medium tracking-[-0.01em] text-[var(--ink)] first:mt-0">
       {children}
     </h3>
   ),
+  h4: ({ children }) => (
+    <h4 className="mt-5 mb-2 font-mono text-[12px] leading-[18px] font-medium tracking-[0.06em] text-[var(--ink)] uppercase first:mt-0">
+      {children}
+    </h4>
+  ),
+  hr: () => <hr className="my-6 border-0 border-t border-[var(--hairline)]" />,
   p: ({ children }) => (
     <p className="my-4 text-[15px] leading-7 text-[var(--ink)]">{children}</p>
   ),

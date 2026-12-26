@@ -1,7 +1,11 @@
 import Link from "next/link";
 import type { StudyItem } from "@/lib/schema";
-import { splitStudyCardBody } from "@/lib/studyCardSplit";
+import {
+  splitMarkdownSections,
+  splitStudyCardBody,
+} from "@/lib/studyCardSplit";
 import { CopyButton } from "@/components/CopyButton";
+import { CustomNotesSection } from "@/components/CustomNotesSection";
 import { MarkdownRenderer } from "@/components/MarkdownRenderer";
 import { McqOptionsGrid } from "@/components/McqOptionsGrid";
 import { SolutionReveal } from "@/components/SolutionReveal";
@@ -42,6 +46,17 @@ export function StudyCard({ item }: StudyCardProps) {
     item.body,
     item.itemType
   );
+  const { preambleMarkdown, sections: rawSolutionSections } =
+    splitMarkdownSections(solutionMarkdown);
+  const useInnerDropdowns =
+    item.itemType !== "concept" && rawSolutionSections.length >= 2;
+  const solutionDropdownSections = useInnerDropdowns
+    ? rawSolutionSections.map((section) => ({
+        id: section.id,
+        title: section.title,
+        content: <MarkdownRenderer content={section.markdown} />,
+      }))
+    : undefined;
   const { heading: promptHeading, body: promptBodyMarkdown } =
     extractPromptHeadingAndBody(promptMarkdown);
 
@@ -182,6 +197,12 @@ export function StudyCard({ item }: StudyCardProps) {
         copyText={solutionCopyText}
         quickSummary={item.quickSummary}
         defaultOpen={item.itemType === "concept"}
+        preamble={
+          useInnerDropdowns && preambleMarkdown ? (
+            <MarkdownRenderer content={preambleMarkdown} />
+          ) : undefined
+        }
+        sections={solutionDropdownSections}
         footer={
           <section
             aria-label="Memory Hook"
@@ -201,8 +222,13 @@ export function StudyCard({ item }: StudyCardProps) {
           </section>
         }
       >
-        <MarkdownRenderer content={solutionMarkdown} />
+        {!useInnerDropdowns ? (
+          <MarkdownRenderer content={solutionMarkdown} />
+        ) : null}
       </SolutionReveal>
+
+      {/* Admin-Managed Personal Explanation & Extra Concepts Dropdowns */}
+      <CustomNotesSection key={item.id} cardId={item.id} />
 
       {/* Subtle Tags Strip */}
       {item.tags.length > 0 ? (

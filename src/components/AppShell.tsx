@@ -22,6 +22,10 @@ import { ThemeToggle } from "@/components/ThemeToggle";
 import { CommandPalette } from "@/components/CommandPalette";
 import { SidebarTree, type NavTreeNode } from "@/components/SidebarTree";
 import { ProstutiMark } from "@/components/ProstutiLogo";
+import {
+  AdminLockButton,
+  AdminSessionProvider,
+} from "@/components/AdminSessionProvider";
 
 const SIDEBAR_STORAGE_KEY = "study-os-sidebar-width";
 const DEFAULT_SIDEBAR_WIDTH = 260;
@@ -476,7 +480,8 @@ export function AppShell({
   const totalCards = tracks.reduce((sum, track) => sum + track.totalCount, 0);
 
   return (
-    <div className="min-h-screen bg-[var(--canvas)] text-[var(--ink)]">
+    <AdminSessionProvider>
+      <div className="min-h-screen bg-[var(--canvas)] text-[var(--ink)]">
       {/* Mobile Drawer Backdrop */}
       {mobileOpen ? (
         <div
@@ -630,6 +635,7 @@ export function AppShell({
                   <Search className="h-3.5 w-3.5" aria-hidden="true" />
                   <span className="hidden sm:inline">{"\u2318"}K</span>
                 </button>
+                <AdminLockButton />
                 <ThemeToggle />
               </div>
             </div>
@@ -647,6 +653,7 @@ export function AppShell({
         open={searchOpen}
         onClose={handleCloseSearch}
       />
-    </div>
+      </div>
+    </AdminSessionProvider>
   );
 }
