@@ -11,6 +11,7 @@
     "inbox:scan": "node scripts/scan-inbox.mjs"
   },
   "dependencies": {
+    "@vercel/blob": "^3.0.1",
     "gray-matter": "^4.0.3",
     "katex": "^0.19.1",
     "lucide-react": "^1.91.0",

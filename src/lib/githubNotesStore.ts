@@ -1,3 +1,4 @@
+import { get as blobGet, put as blobPut } from "@vercel/blob";
 import {
   CARD_ID_REGEX,
   CardCustomNotesSchema,
@@ -6,6 +7,10 @@ import {
 } from "@/lib/customNotesSchema";
 
 const GITHUB_API_BASE = "https://api.github.com";
+
+function getBlobToken(): string {
+  return process.env.BLOB_READ_WRITE_TOKEN?.trim() || "";
+}
 
 function getRepoConfig() {
   return {
@@ -20,10 +25,10 @@ function getRepoConfig() {
 }
 
 export function isNotesStorageConfigured(): boolean {
-  return getRepoConfig().token.length > 0;
+  return getBlobToken().length > 0 || getRepoConfig().token.length > 0;
 }
 
-function buildHeaders(token: string): Record<string, string> {
+function buildGitHubHeaders(token: string): Record<string, string> {
   const headers: Record<string, string> = {
     Accept: "application/vnd.github+json",
     "X-GitHub-Api-Version": "2022-11-28",
@@ -35,6 +40,62 @@ function buildHeaders(token: string): Record<string, string> {
   return headers;
 }
 
+async function readFromVercelBlob(cardId: string): Promise<{
+  notes: CardCustomNotes;
+  sha: string | null;
+}> {
+  const pathname = `notes/${cardId}.json`;
+  const result = await blobGet(pathname, {
+    access: "private",
+    useCache: false,
+  });
+
+  if (!result || result.statusCode !== 200 || !result.stream) {
+    return {
+      notes: emptyCardCustomNotes(cardId),
+      sha: null,
+    };
+  }
+
+  const rawText = await new Response(result.stream).text();
+  try {
+    const parsedJson: unknown = JSON.parse(rawText);
+    const validated = CardCustomNotesSchema.safeParse(parsedJson);
+    if (!validated.success) {
+      return {
+        notes: emptyCardCustomNotes(cardId),
+        sha: result.blob.etag,
+      };
+    }
+    return {
+      notes: validated.data,
+      sha: result.blob.etag,
+    };
+  } catch {
+    return {
+      notes: emptyCardCustomNotes(cardId),
+      sha: result.blob.etag,
+    };
+  }
+}
+
+async function writeToVercelBlob(
+  cardId: string,
+  notes: CardCustomNotes
+): Promise<CardCustomNotes> {
+  const validated = CardCustomNotesSchema.parse(notes);
+  const pathname = `notes/${cardId}.json`;
+
+  await blobPut(pathname, `${JSON.stringify(validated, null, 2)}\n`, {
+    access: "private",
+    addRandomSuffix: false,
+    allowOverwrite: true,
+    contentType: "application/json; charset=utf-8",
+  });
+
+  return validated;
+}
+
 export async function readCardCustomNotes(cardId: string): Promise<{
   notes: CardCustomNotes;
   sha: string | null;
@@ -43,12 +104,16 @@ export async function readCardCustomNotes(cardId: string): Promise<{
     throw new Error("Invalid card ID.");
   }
 
+  if (getBlobToken()) {
+    return readFromVercelBlob(cardId);
+  }
+
   const { owner, repo, branch, token } = getRepoConfig();
   const url = `${GITHUB_API_BASE}/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/notes/${encodeURIComponent(cardId)}.json?ref=${encodeURIComponent(branch)}`;
 
   const response = await fetch(url, {
     method: "GET",
-    headers: buildHeaders(token),
+    headers: buildGitHubHeaders(token),
     cache: "no-store",
   });
 
@@ -109,10 +174,14 @@ export async function writeCardCustomNotes(
     throw new Error("Invalid card ID.");
   }
 
+  if (getBlobToken()) {
+    return writeToVercelBlob(cardId, notes);
+  }
+
   const { owner, repo, branch, token } = getRepoConfig();
   if (!token) {
     throw new Error(
-      "GitHub storage token is not configured. Set GITHUB_NOTES_TOKEN in Vercel Environment Variables."
+      "Cloud notes storage is not configured. Connect Vercel Blob (BLOB_READ_WRITE_TOKEN) or set GITHUB_NOTES_TOKEN."
     );
   }
 
@@ -136,7 +205,7 @@ export async function writeCardCustomNotes(
   const response = await fetch(url, {
     method: "PUT",
     headers: {
-      ...buildHeaders(token),
+      ...buildGitHubHeaders(token),
       "Content-Type": "application/json",
     },
     body: JSON.stringify(body),

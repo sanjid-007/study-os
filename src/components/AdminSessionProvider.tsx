@@ -230,15 +230,15 @@ export function AdminSessionProvider({ children }: { children: ReactNode }) {
                 <div className="flex items-center justify-between border border-[var(--hairline)] bg-[var(--canvas)] px-3.5 py-2.5 font-mono text-[11px] tracking-[0.06em] uppercase">
                   <span className="text-[var(--ink-muted)]">CLOUD SYNC</span>
                   <span className="text-[var(--ink)]">
-                    {storageConfigured ? "GITHUB READY" : "TOKEN NEEDED"}
+                    {storageConfigured ? "CONNECTED" : "SETUP NEEDED"}
                   </span>
                 </div>
 
                 {!storageConfigured ? (
                   <p className="border border-[var(--hairline-strong)] bg-[var(--surface-elevated)] px-3.5 py-2.5 text-xs leading-[18px] text-[var(--ink-muted)]">
-                    Add <code className="font-mono text-[var(--ink)]">GITHUB_NOTES_TOKEN</code>{" "}
-                    in Vercel Environment Variables and redeploy to enable saving
-                    notes across devices.
+                    Connect Vercel Blob (<code className="font-mono text-[var(--ink)]">BLOB_READ_WRITE_TOKEN</code>) or add{" "}
+                    <code className="font-mono text-[var(--ink)]">GITHUB_NOTES_TOKEN</code>{" "}
+                    in Vercel Environment Variables to save notes across devices.
                   </p>
                 ) : null}
 
