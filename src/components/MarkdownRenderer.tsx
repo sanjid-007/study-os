@@ -7,6 +7,84 @@ interface MarkdownRendererProps {
   content: string;
 }
 
+interface HastNode {
+  type: string;
+  tagName?: string;
+  value?: string;
+  properties?: Record<string, unknown>;
+  children?: HastNode[];
+}
+
+const BR_ONLY_RE = /^<br\s*\/?>$/i;
+const BR_SPLIT_RE = /(<br\s*\/?>)/gi;
+
+/**
+ * Safe, zero-XSS rehype plugin that converts ONLY `<br>` / `<br/>` markers
+ * (both raw HTML nodes and literal text occurrences inside table cells)
+ * into actual `<br />` elements — without enabling arbitrary raw HTML.
+ */
+function rehypeSafeBr() {
+  const walk = (node: HastNode) => {
+    if (
+      !Array.isArray(node.children) ||
+      node.tagName === "code" ||
+      node.tagName === "pre"
+    ) {
+      return;
+    }
+
+    const nextChildren: HastNode[] = [];
+
+    for (const child of node.children) {
+      if (
+        child.type === "raw" &&
+        typeof child.value === "string" &&
+        BR_ONLY_RE.test(child.value.trim())
+      ) {
+        nextChildren.push({
+          type: "element",
+          tagName: "br",
+          properties: {},
+          children: [],
+        });
+        continue;
+      }
+
+      if (
+        child.type === "text" &&
+        typeof child.value === "string" &&
+        BR_SPLIT_RE.test(child.value)
+      ) {
+        BR_SPLIT_RE.lastIndex = 0;
+        const parts = child.value.split(BR_SPLIT_RE);
+        for (const part of parts) {
+          if (!part) continue;
+          if (BR_ONLY_RE.test(part)) {
+            nextChildren.push({
+              type: "element",
+              tagName: "br",
+              properties: {},
+              children: [],
+            });
+          } else {
+            nextChildren.push({ type: "text", value: part });
+          }
+        }
+        continue;
+      }
+
+      walk(child);
+      nextChildren.push(child);
+    }
+
+    node.children = nextChildren;
+  };
+
+  return (tree: HastNode) => {
+    walk(tree);
+  };
+}
+
 const markdownComponents: Components = {
   h1: ({ children }) => (
     <h1 className="mt-7 mb-3 font-serif text-2xl leading-[1.2] font-normal tracking-[-0.015em] text-[var(--ink)] first:mt-0">
@@ -67,7 +145,7 @@ const markdownComponents: Components = {
     </th>
   ),
   td: ({ children }) => (
-    <td className="px-4 py-3 align-top text-[13px] leading-[20px] text-[var(--ink)]">
+    <td className="px-4 py-3 align-top text-[13px] leading-[22px] text-[var(--ink)] [&_br]:my-1 [&_br]:block [&_br]:content-['']">
       {children}
     </td>
   ),
@@ -112,7 +190,7 @@ export function MarkdownRenderer({ content }: MarkdownRendererProps) {
     <div className="max-w-none text-[var(--ink)]">
       <ReactMarkdown
         remarkPlugins={[remarkGfm, remarkMath]}
-        rehypePlugins={[rehypeKatex]}
+        rehypePlugins={[rehypeSafeBr, rehypeKatex]}
         components={markdownComponents}
       >
         {content}
