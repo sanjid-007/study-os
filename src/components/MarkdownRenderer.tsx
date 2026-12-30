@@ -1,7 +1,13 @@
+import { isValidElement, type ReactNode } from "react";
 import ReactMarkdown, { type Components } from "react-markdown";
 import remarkGfm from "remark-gfm";
 import remarkMath from "remark-math";
 import rehypeKatex from "rehype-katex";
+import {
+  DiagramImage,
+  MermaidDiagram,
+  SvgDiagram,
+} from "@/components/DiagramViewer";
 
 interface MarkdownRendererProps {
   content: string;
@@ -85,6 +91,26 @@ function rehypeSafeBr() {
   };
 }
 
+function extractFencedCodeBlock(children: ReactNode): {
+  language: string | null;
+  code: string;
+} | null {
+  if (!isValidElement<{ className?: string; children?: ReactNode }>(children)) {
+    return null;
+  }
+  const className = children.props.className ?? "";
+  const langMatch = className.match(/language-([a-z0-9_-]+)/i);
+  const language = langMatch ? langMatch[1].toLowerCase() : null;
+  const raw = Array.isArray(children.props.children)
+    ? children.props.children.join("")
+    : String(children.props.children ?? "");
+
+  return {
+    language,
+    code: raw.replace(/\n$/, ""),
+  };
+}
+
 const markdownComponents: Components = {
   h1: ({ children }) => (
     <h1 className="mt-7 mb-3 font-serif text-2xl leading-[1.2] font-normal tracking-[-0.015em] text-[var(--ink)] first:mt-0">
@@ -123,6 +149,12 @@ const markdownComponents: Components = {
   li: ({ children }) => <li className="leading-7">{children}</li>,
   strong: ({ children }) => (
     <strong className="font-semibold text-[var(--ink)]">{children}</strong>
+  ),
+  img: ({ src, alt }) => (
+    <DiagramImage
+      src={typeof src === "string" ? src : undefined}
+      alt={typeof alt === "string" ? alt : undefined}
+    />
   ),
   table: ({ children }) => (
     <div className="my-6 w-full overflow-x-auto rounded-none border border-[var(--hairline)] bg-[var(--surface)]">
@@ -178,11 +210,21 @@ const markdownComponents: Components = {
       </code>
     );
   },
-  pre: ({ children }) => (
-    <pre className="my-5 overflow-x-auto rounded-none border border-[var(--hairline)] bg-[var(--surface-elevated)] p-4 font-mono text-[13px] leading-[22px] text-[var(--ink)] [&_code]:border-0 [&_code]:bg-transparent [&_code]:p-0 [&_code]:text-inherit [&_code]:font-normal [&_code]:text-[0.875em]">
-      {children}
-    </pre>
-  ),
+  pre: ({ children }) => {
+    const fenced = extractFencedCodeBlock(children);
+    if (fenced?.language === "mermaid") {
+      return <MermaidDiagram code={fenced.code} />;
+    }
+    if (fenced?.language === "svg") {
+      return <SvgDiagram svg={fenced.code} />;
+    }
+
+    return (
+      <pre className="my-5 overflow-x-auto rounded-none border border-[var(--hairline)] bg-[var(--surface-elevated)] p-4 font-mono text-[13px] leading-[22px] text-[var(--ink)] [&_code]:border-0 [&_code]:bg-transparent [&_code]:p-0 [&_code]:text-inherit [&_code]:font-normal [&_code]:text-[0.875em]">
+        {children}
+      </pre>
+    );
+  },
 };
 
 export function MarkdownRenderer({ content }: MarkdownRendererProps) {

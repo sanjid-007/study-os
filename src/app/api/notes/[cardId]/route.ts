@@ -3,12 +3,14 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { isAdminRequest } from "@/lib/adminAuth";
 import { CARD_ID_REGEX, type CardCustomNotes } from "@/lib/customNotesSchema";
+import { extractReferencedMediaPathnames } from "@/lib/diagramUtils";
 import { normalizeGeminiMarkdown } from "@/lib/geminiFormat";
 import {
   isNotesStorageConfigured,
   readCardCustomNotes,
   writeCardCustomNotes,
 } from "@/lib/githubNotesStore";
+import { deleteNoteDiagramBlobs } from "@/lib/notesMediaStore";
 
 export const dynamic = "force-dynamic";
 
@@ -201,6 +203,35 @@ export async function POST(
       sha,
       commitMessage
     );
+
+    // Automatically delete any uploaded diagram blobs that are no longer referenced
+    // anywhere in this card's explanation or concepts.
+    const collectAllMedia = (doc: CardCustomNotes): Set<string> => {
+      const refs = new Set<string>();
+      if (doc.explanation?.markdown) {
+        for (const p of extractReferencedMediaPathnames(
+          doc.explanation.markdown,
+          cardId
+        )) {
+          refs.add(p);
+        }
+      }
+      for (const c of doc.concepts) {
+        for (const p of extractReferencedMediaPathnames(c.markdown, cardId)) {
+          refs.add(p);
+        }
+      }
+      return refs;
+    };
+
+    const beforeRefs = collectAllMedia(existing);
+    const afterRefs = collectAllMedia(saved);
+    const orphanedPaths = Array.from(beforeRefs).filter(
+      (p) => !afterRefs.has(p)
+    );
+    if (orphanedPaths.length > 0) {
+      await deleteNoteDiagramBlobs(orphanedPaths);
+    }
 
     return NextResponse.json(
       { notes: saved },

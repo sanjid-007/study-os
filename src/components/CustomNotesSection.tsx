@@ -1,15 +1,27 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ChangeEvent,
+  type ClipboardEvent,
+  type DragEvent,
+} from "react";
 import {
   ChevronDown,
   ChevronUp,
+  ClipboardPaste,
   FileText,
+  ImagePlus,
   Layers,
   Pencil,
   Plus,
   Sparkles,
   Trash2,
+  Upload,
   X,
 } from "lucide-react";
 import {
@@ -17,6 +29,13 @@ import {
   type CardCustomNotes,
   type CustomConceptNote,
 } from "@/lib/customNotesSchema";
+import {
+  detectDiagramPlaceholders,
+  extractReferencedMediaPathnames,
+  optimizeDiagramImageFile,
+  replacePlaceholderWithImage,
+  type DiagramPlaceholderSlot,
+} from "@/lib/diagramUtils";
 import { normalizeGeminiMarkdown } from "@/lib/geminiFormat";
 import { useAdminSession } from "@/components/AdminSessionProvider";
 import { CopyButton } from "@/components/CopyButton";
@@ -63,6 +82,14 @@ export function CustomNotesSection({ cardId }: CustomNotesSectionProps) {
   const [saving, setSaving] = useState(false);
   const [modalError, setModalError] = useState<string | null>(null);
 
+  // Diagram upload state inside the modal
+  const [uploadingTarget, setUploadingTarget] = useState<string | null>(null);
+  const [dragOverTarget, setDragOverTarget] = useState<string | null>(null);
+  const pendingUploadsRef = useRef<string[]>([]);
+  const textareaRef = useRef<HTMLTextAreaElement | null>(null);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const activeFileSlotRef = useRef<DiagramPlaceholderSlot | null>(null);
+
   useEffect(() => {
     const controller = new AbortController();
 
@@ -88,23 +115,52 @@ export function CustomNotesSection({ cardId }: CustomNotesSectionProps) {
     return () => controller.abort();
   }, [cardId]);
 
+  const cleanupAbandonedUploads = useCallback((pathnames: string[]) => {
+    if (pathnames.length === 0) return;
+    void fetch("/api/notes/media", {
+      method: "DELETE",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ pathnames }),
+    }).catch(() => {
+      // Best-effort cleanup
+    });
+  }, []);
+
+  const handleCloseEditor = useCallback(() => {
+    if (saving || uploadingTarget) return;
+    const abandoned = [...pendingUploadsRef.current];
+    pendingUploadsRef.current = [];
+    if (abandoned.length > 0) {
+      cleanupAbandonedUploads(abandoned);
+    }
+    setEditor(null);
+    setModalError(null);
+    setDragOverTarget(null);
+  }, [cleanupAbandonedUploads, saving, uploadingTarget]);
+
   useEffect(() => {
     if (!editor) return;
     const handleKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
-        setEditor(null);
+        handleCloseEditor();
       }
     };
     window.addEventListener("keydown", handleKey);
     return () => window.removeEventListener("keydown", handleKey);
-  }, [editor]);
+  }, [editor, handleCloseEditor]);
 
   const formattedPreview = useMemo(
     () => normalizeGeminiMarkdown(rawInput),
     [rawInput]
   );
 
+  const detectedSlots = useMemo(
+    () => detectDiagramPlaceholders(rawInput),
+    [rawInput]
+  );
+
   const openExplanationEditor = () => {
+    pendingUploadsRef.current = [];
     setModalError(null);
     setTitleInput("");
     setRawInput(notes.explanation?.markdown ?? "");
@@ -116,6 +172,7 @@ export function CustomNotesSection({ cardId }: CustomNotesSectionProps) {
   };
 
   const openAddConceptEditor = () => {
+    pendingUploadsRef.current = [];
     const nextIndex = notes.concepts.length + 1;
     setModalError(null);
     setTitleInput("");
@@ -125,6 +182,7 @@ export function CustomNotesSection({ cardId }: CustomNotesSectionProps) {
   };
 
   const openEditConceptEditor = (concept: CustomConceptNote) => {
+    pendingUploadsRef.current = [];
     setModalError(null);
     setTitleInput(concept.title);
     setRawInput(concept.markdown);
@@ -134,6 +192,184 @@ export function CustomNotesSection({ cardId }: CustomNotesSectionProps) {
 
   const handleFormatInPlace = () => {
     setRawInput((prev) => normalizeGeminiMarkdown(prev));
+  };
+
+  const insertImageAtCursor = useCallback((imageUrl: string) => {
+    setRawInput((prev) => {
+      const existingCount = extractReferencedMediaPathnames(prev).length;
+      const caption = `Diagram ${existingCount + 1}`;
+      const snippet = `![${caption}](${imageUrl})`;
+
+      const textarea = textareaRef.current;
+      if (textarea) {
+        const start = textarea.selectionStart ?? prev.length;
+        const end = textarea.selectionEnd ?? prev.length;
+        const before = prev.slice(0, start);
+        const after = prev.slice(end);
+        const prefix =
+          before.length > 0 && !before.endsWith("\n\n")
+            ? before.endsWith("\n")
+              ? "\n"
+              : "\n\n"
+            : "";
+        const suffix =
+          after.length > 0 && !after.startsWith("\n\n")
+            ? after.startsWith("\n")
+              ? "\n"
+              : "\n\n"
+            : "\n";
+        const nextText = `${before}${prefix}${snippet}${suffix}${after}`;
+
+        requestAnimationFrame(() => {
+          const nextPos = before.length + prefix.length + snippet.length;
+          textarea.focus();
+          textarea.setSelectionRange(nextPos, nextPos);
+        });
+
+        return nextText;
+      }
+
+      return prev.trim() ? `${prev.trimEnd()}\n\n${snippet}\n` : `${snippet}\n`;
+    });
+  }, []);
+
+  const uploadDiagramFile = useCallback(
+    async (file: File, targetSlot: DiagramPlaceholderSlot | null) => {
+      if (!file.type.startsWith("image/")) {
+        setModalError("Please choose or paste a PNG, JPG, WebP, or GIF image.");
+        return;
+      }
+
+      const targetKey = targetSlot ? `slot-${targetSlot.index}` : "editor";
+      setUploadingTarget(targetKey);
+      setModalError(null);
+
+      try {
+        const optimized = await optimizeDiagramImageFile(file);
+        const formData = new FormData();
+        formData.append("cardId", cardId);
+        formData.append("file", optimized);
+
+        const res = await fetch("/api/notes/media", {
+          method: "POST",
+          body: formData,
+        });
+        const data = (await res.json()) as {
+          url?: string;
+          pathname?: string;
+          error?: string;
+        };
+
+        if (!res.ok || !data.url || !data.pathname) {
+          setModalError(data.error || "Failed to upload diagram image.");
+          return;
+        }
+
+        pendingUploadsRef.current.push(data.pathname);
+
+        if (targetSlot) {
+          setRawInput((prev) =>
+            replacePlaceholderWithImage(prev, targetSlot, data.url as string)
+          );
+        } else {
+          insertImageAtCursor(data.url);
+        }
+      } catch (err) {
+        setModalError(
+          err instanceof Error
+            ? err.message
+            : "Network error while uploading diagram."
+        );
+      } finally {
+        setUploadingTarget(null);
+      }
+    },
+    [cardId, insertImageAtCursor]
+  );
+
+  const handleTriggerFilePicker = (slot: DiagramPlaceholderSlot | null) => {
+    activeFileSlotRef.current = slot;
+    if (fileInputRef.current) {
+      fileInputRef.current.value = "";
+      fileInputRef.current.click();
+    }
+  };
+
+  const handleFileInputChange = (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    const slot = activeFileSlotRef.current;
+    activeFileSlotRef.current = null;
+    if (file) {
+      void uploadDiagramFile(file, slot);
+    }
+  };
+
+  const handlePasteClipboardIntoSlot = async (slot: DiagramPlaceholderSlot) => {
+    setModalError(null);
+    if (
+      typeof navigator === "undefined" ||
+      !navigator.clipboard ||
+      typeof navigator.clipboard.read !== "function"
+    ) {
+      setModalError(
+        "Direct clipboard image read isn't supported in this browser. Use Choose File, drag-and-drop onto the slot, or Ctrl+V inside the text box."
+      );
+      return;
+    }
+
+    try {
+      const items = await navigator.clipboard.read();
+      for (const item of items) {
+        const imageType = item.types.find((t) => t.startsWith("image/"));
+        if (imageType) {
+          const blob = await item.getType(imageType);
+          const ext = imageType.split("/")[1]?.replace("jpeg", "jpg") || "png";
+          const file = new File([blob], `clipboard-diagram.${ext}`, {
+            type: imageType,
+          });
+          await uploadDiagramFile(file, slot);
+          return;
+        }
+      }
+      setModalError(
+        "No image found on your clipboard. Copy an image first (right-click -> Copy image or Win+Shift+S), or use Choose File / drag-and-drop."
+      );
+    } catch {
+      setModalError(
+        "Clipboard permission denied or no image copied. Use Choose File, drag-and-drop onto the slot, or Ctrl+V directly inside the text box."
+      );
+    }
+  };
+
+  const handleTextareaPaste = (event: ClipboardEvent<HTMLTextAreaElement>) => {
+    const items = event.clipboardData?.items;
+    if (!items) return;
+
+    for (let i = 0; i < items.length; i += 1) {
+      const item = items[i];
+      if (item.type.startsWith("image/")) {
+        const file = item.getAsFile();
+        if (file) {
+          event.preventDefault();
+          void uploadDiagramFile(file, null);
+          return;
+        }
+      }
+    }
+  };
+
+  const handleDropFile = (
+    event: DragEvent<HTMLElement>,
+    slot: DiagramPlaceholderSlot | null
+  ) => {
+    event.preventDefault();
+    setDragOverTarget(null);
+    const file = Array.from(event.dataTransfer.files).find((f) =>
+      f.type.startsWith("image/")
+    );
+    if (file) {
+      void uploadDiagramFile(file, slot);
+    }
   };
 
   const handleSaveModal = async () => {
@@ -183,6 +419,18 @@ export function CustomNotesSection({ cardId }: CustomNotesSectionProps) {
       if (!res.ok || !data.notes) {
         setModalError(data.error || "Failed to save note.");
         return;
+      }
+
+      // Clean up any blobs uploaded during this session that were removed before clicking Save
+      const referencedNow = new Set(
+        extractReferencedMediaPathnames(cleaned, cardId)
+      );
+      const unusedSessionUploads = pendingUploadsRef.current.filter(
+        (p) => !referencedNow.has(p)
+      );
+      pendingUploadsRef.current = [];
+      if (unusedSessionUploads.length > 0) {
+        cleanupAbandonedUploads(unusedSessionUploads);
       }
 
       setNotes(data.notes);
@@ -316,7 +564,7 @@ export function CustomNotesSection({ cardId }: CustomNotesSectionProps) {
                   <span className="block text-xs leading-[18px] text-[var(--ink-muted)]">
                     {notes.explanation
                       ? "Click to read your saved Gemini / personal explanation"
-                      : "Admin: click to paste and format your own explanation from Gemini"}
+                      : "Admin: click to paste and format your own explanation & diagrams"}
                   </span>
                 ) : null}
               </div>
@@ -398,9 +646,9 @@ export function CustomNotesSection({ cardId }: CustomNotesSectionProps) {
               ) : (
                 <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
                   <p className="text-[13px] leading-[20px] text-[var(--ink-muted)]">
-                    No personal explanation saved for this question yet. Copy a
-                    helpful answer from Gemini and paste it here — it will
-                    format automatically into readable prose, math, and tables.
+                    No personal explanation saved for this question yet. Copy an
+                    answer from Gemini and paste it here — tables, math,
+                    diagrams, and screenshots format automatically.
                   </p>
                   {isAdmin ? (
                     <button
@@ -446,7 +694,7 @@ export function CustomNotesSection({ cardId }: CustomNotesSectionProps) {
                   <span className="block text-xs leading-[18px] text-[var(--ink-muted)]">
                     {notes.concepts.length > 0
                       ? "Click to browse attached Concept 1, Concept 2... deep-dive notes"
-                      : "Admin: attach extra concepts or follow-up facts learned on this question"}
+                      : "Admin: attach extra concepts, diagrams, or follow-up facts learned on this question"}
                   </span>
                 ) : null}
               </div>
@@ -495,7 +743,7 @@ export function CustomNotesSection({ cardId }: CustomNotesSectionProps) {
                   <strong className="font-medium text-[var(--ink)]">
                     Add Concept 1
                   </strong>{" "}
-                  above to paste a concept or follow-up explanation from Gemini.
+                  above to paste a concept or diagram from Gemini.
                 </p>
               ) : (
                 <div className="flex flex-col gap-2.5">
@@ -614,23 +862,33 @@ export function CustomNotesSection({ cardId }: CustomNotesSectionProps) {
         </section>
       ) : null}
 
-      {/* Admin Paste & Human-Readable Preview Dialog */}
+      {/* Hidden shared file input for both Detected Slots and Toolbar Upload */}
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept="image/png,image/jpeg,image/webp,image/gif"
+        onChange={handleFileInputChange}
+        className="hidden"
+        aria-hidden="true"
+      />
+
+      {/* Admin Paste, Diagram Slot & Human-Readable Preview Dialog */}
       {editor ? (
         <div
           role="dialog"
           aria-modal="true"
           aria-labelledby="custom-note-dialog-title"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-3 sm:p-4"
           onClick={(e) => {
-            if (e.target === e.currentTarget && !saving) {
-              setEditor(null);
+            if (e.target === e.currentTarget) {
+              handleCloseEditor();
             }
           }}
         >
-          <div className="flex max-h-[90vh] w-full max-w-4xl flex-col rounded-none border border-[var(--hairline-strong)] bg-[var(--surface)]">
+          <div className="flex max-h-[92vh] w-full max-w-4xl flex-col overflow-hidden rounded-none border border-[var(--hairline-strong)] bg-[var(--surface)]">
             {/* Dialog Header */}
-            <div className="flex items-center justify-between gap-3 border-b border-[var(--hairline)] px-5 py-4">
-              <div className="min-w-0">
+            <div className="flex items-start justify-between gap-3 border-b border-[var(--hairline)] px-4 py-3.5 sm:px-5 sm:py-4">
+              <div className="min-w-0 flex-1">
                 <h2
                   id="custom-note-dialog-title"
                   className="font-mono text-[12px] leading-[16px] font-medium tracking-[0.08em] text-[var(--ink)] uppercase"
@@ -641,25 +899,24 @@ export function CustomNotesSection({ cardId }: CustomNotesSectionProps) {
                       ? `ADD EXTRA CONCEPT ${String(editor.nextIndex).padStart(2, "0")}`
                       : `EDIT CONCEPT · ${editor.concept.title}`}
                 </h2>
-                <p className="mt-1 text-xs leading-[18px] text-[var(--ink-muted)]">
-                  Click Copy in Gemini and paste directly below — LaTeX
-                  formulas, tables, headings, and lists auto-format into clean
-                  human-readable notes.
+                <p className="mt-1 text-xs leading-[18px] break-words text-[var(--ink-muted)]">
+                  Paste directly from Gemini — math, tables, Mermaid/SVG blocks,
+                  and pasted or dropped diagram images format automatically.
                 </p>
               </div>
               <button
                 type="button"
-                disabled={saving}
-                onClick={() => setEditor(null)}
+                disabled={saving || Boolean(uploadingTarget)}
+                onClick={handleCloseEditor}
                 aria-label="Close editor dialog"
-                className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-sm border border-[var(--hairline)] bg-[var(--surface)] text-[var(--ink-muted)] transition-colors duration-100 ease-out hover:border-[var(--hairline-strong)] hover:bg-[var(--surface-hover)] hover:text-[var(--ink)]"
+                className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-sm border border-[var(--hairline)] bg-[var(--surface)] text-[var(--ink-muted)] transition-colors duration-100 ease-out hover:border-[var(--hairline-strong)] hover:bg-[var(--surface-hover)] hover:text-[var(--ink)] disabled:opacity-40"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
               </button>
             </div>
 
             {/* Dialog Body */}
-            <div className="flex flex-1 flex-col gap-4 overflow-y-auto p-5">
+            <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-4 sm:p-5">
               {editor.mode !== "explanation" ? (
                 <div className="flex flex-col gap-1.5">
                   <label
@@ -675,7 +932,7 @@ export function CustomNotesSection({ cardId }: CustomNotesSectionProps) {
                     onChange={(e) => setTitleInput(e.target.value)}
                     placeholder={
                       editor.mode === "add_concept"
-                        ? `e.g., Concept ${editor.nextIndex}: Differential Change Map (DCM)`
+                        ? `e.g., Concept ${editor.nextIndex}: 4-Variable K-Map Grouping`
                         : "Concept title..."
                     }
                     className="w-full rounded-none border border-[var(--hairline)] bg-[var(--canvas)] px-3.5 py-2 text-sm text-[var(--ink)] placeholder:text-[var(--ink-subtle)] focus:border-[var(--ink)] focus:outline-none"
@@ -683,9 +940,92 @@ export function CustomNotesSection({ cardId }: CustomNotesSectionProps) {
                 </div>
               ) : null}
 
-              {/* Mode Tabs & Auto-Format Action */}
+              {/* Auto-Detected Diagram Placeholder Slots */}
+              {detectedSlots.length > 0 ? (
+                <div className="flex flex-col gap-2 rounded-none border border-[var(--hairline-strong)] bg-[var(--surface-elevated)] p-3.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="font-mono text-[10px] leading-[14px] font-medium tracking-[0.08em] text-[var(--ink)] uppercase tabular-nums">
+                      DETECTED DIAGRAM SLOTS (
+                      {String(detectedSlots.length).padStart(2, "0")})
+                    </span>
+                    <span className="text-[11px] leading-[16px] text-[var(--ink-muted)]">
+                      Paste, choose, or drop an image onto a slot to replace it
+                      inline
+                    </span>
+                  </div>
+
+                  <div className="flex flex-col gap-1.5">
+                    {detectedSlots.map((slot) => {
+                      const slotKey = `slot-${slot.index}`;
+                      const isSlotBusy = uploadingTarget === slotKey;
+                      const isSlotDragOver = dragOverTarget === slotKey;
+
+                      return (
+                        <div
+                          key={`${slot.lineIndex}-${slot.rawLine}`}
+                          onDragOver={(e) => {
+                            e.preventDefault();
+                            setDragOverTarget(slotKey);
+                          }}
+                          onDragLeave={() => {
+                            if (dragOverTarget === slotKey) {
+                              setDragOverTarget(null);
+                            }
+                          }}
+                          onDrop={(e) => handleDropFile(e, slot)}
+                          className={`flex flex-col justify-between gap-2 border px-3 py-2 transition-colors duration-100 ease-out sm:flex-row sm:items-center ${
+                            isSlotDragOver
+                              ? "border-[var(--ink)] bg-[var(--surface-hover)]"
+                              : "border-[var(--hairline)] bg-[var(--canvas)]"
+                          }`}
+                        >
+                          <div className="min-w-0 flex-1">
+                            <span className="block truncate font-mono text-[11px] leading-[16px] font-medium text-[var(--ink)]">
+                              {slot.caption}
+                            </span>
+                          </div>
+
+                          <div className="flex shrink-0 flex-wrap items-center gap-1.5">
+                            <button
+                              type="button"
+                              disabled={Boolean(uploadingTarget) || saving}
+                              onClick={() =>
+                                void handlePasteClipboardIntoSlot(slot)
+                              }
+                              className="inline-flex cursor-pointer items-center gap-1 rounded-sm border border-[var(--hairline)] bg-[var(--surface)] px-2 py-1 font-mono text-[10px] leading-[14px] font-medium tracking-[0.08em] text-[var(--ink)] uppercase transition-colors duration-100 ease-out hover:border-[var(--hairline-strong)] hover:bg-[var(--surface-hover)] disabled:opacity-40"
+                            >
+                              <ClipboardPaste
+                                className="h-3 w-3"
+                                aria-hidden="true"
+                              />
+                              <span>
+                                {isSlotBusy ? "Uploading..." : "Paste Image"}
+                              </span>
+                            </button>
+
+                            <button
+                              type="button"
+                              disabled={Boolean(uploadingTarget) || saving}
+                              onClick={() => handleTriggerFilePicker(slot)}
+                              className="inline-flex cursor-pointer items-center gap-1 rounded-sm border border-[var(--primary-bg)] bg-[var(--primary-bg)] px-2 py-1 font-mono text-[10px] leading-[14px] font-medium tracking-[0.08em] text-[var(--primary-fg)] uppercase transition-opacity duration-100 ease-out hover:opacity-85 disabled:opacity-40"
+                            >
+                              <Upload
+                                className="h-3 w-3"
+                                aria-hidden="true"
+                              />
+                              <span>Choose File</span>
+                            </button>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              ) : null}
+
+              {/* Mode Tabs & Utility Toolbar */}
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--hairline)] pb-3">
-                <div className="flex items-center gap-1.5">
+                <div className="flex flex-wrap items-center gap-1.5">
                   {(
                     [
                       { key: "paste", label: "Paste Raw" },
@@ -710,15 +1050,31 @@ export function CustomNotesSection({ cardId }: CustomNotesSectionProps) {
                   ))}
                 </div>
 
-                <button
-                  type="button"
-                  onClick={handleFormatInPlace}
-                  disabled={!rawInput.trim()}
-                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-sm border border-[var(--hairline)] bg-[var(--surface-elevated)] px-2.5 py-1 font-mono text-[10px] leading-[14px] font-medium tracking-[0.08em] text-[var(--ink)] uppercase transition-colors duration-100 ease-out hover:border-[var(--hairline-strong)] hover:bg-[var(--surface-hover)] disabled:opacity-40"
-                >
-                  <Sparkles className="h-3 w-3" aria-hidden="true" />
-                  <span>Clean Gemini Format</span>
-                </button>
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <button
+                    type="button"
+                    disabled={Boolean(uploadingTarget) || saving}
+                    onClick={() => handleTriggerFilePicker(null)}
+                    className="inline-flex cursor-pointer items-center gap-1.5 rounded-sm border border-[var(--hairline)] bg-[var(--surface-elevated)] px-2.5 py-1 font-mono text-[10px] leading-[14px] font-medium tracking-[0.08em] text-[var(--ink)] uppercase transition-colors duration-100 ease-out hover:border-[var(--hairline-strong)] hover:bg-[var(--surface-hover)] disabled:opacity-40"
+                  >
+                    <ImagePlus className="h-3 w-3" aria-hidden="true" />
+                    <span>
+                      {uploadingTarget === "editor"
+                        ? "Uploading..."
+                        : "Attach Image"}
+                    </span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={handleFormatInPlace}
+                    disabled={!rawInput.trim()}
+                    className="inline-flex cursor-pointer items-center gap-1.5 rounded-sm border border-[var(--hairline)] bg-[var(--surface-elevated)] px-2.5 py-1 font-mono text-[10px] leading-[14px] font-medium tracking-[0.08em] text-[var(--ink)] uppercase transition-colors duration-100 ease-out hover:border-[var(--hairline-strong)] hover:bg-[var(--surface-hover)] disabled:opacity-40"
+                  >
+                    <Sparkles className="h-3 w-3" aria-hidden="true" />
+                    <span>Clean Format</span>
+                  </button>
+                </div>
               </div>
 
               {/* Editor & Preview Panes */}
@@ -731,15 +1087,38 @@ export function CustomNotesSection({ cardId }: CustomNotesSectionProps) {
               >
                 {previewTab === "paste" || previewTab === "split" ? (
                   <div className="flex flex-col gap-1.5">
-                    <span className="font-mono text-[10px] leading-[14px] font-medium tracking-[0.08em] text-[var(--ink-muted)] uppercase">
-                      RAW PASTE (FROM GEMINI COPY BUTTON)
-                    </span>
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="font-mono text-[10px] leading-[14px] font-medium tracking-[0.08em] text-[var(--ink-muted)] uppercase">
+                        RAW PASTE (CTRL+V OR DROP IMAGES DIRECTLY HERE)
+                      </span>
+                      {uploadingTarget ? (
+                        <span className="font-mono text-[10px] leading-[14px] font-medium tracking-[0.08em] text-[var(--ink)] uppercase">
+                          OPTIMIZING &amp; UPLOADING...
+                        </span>
+                      ) : null}
+                    </div>
                     <textarea
+                      ref={textareaRef}
                       rows={13}
                       value={rawInput}
                       onChange={(e) => setRawInput(e.target.value)}
-                      placeholder="Paste text copied straight from Gemini chat here..."
-                      className="min-h-[280px] w-full resize-y rounded-none border border-[var(--hairline)] bg-[var(--canvas)] p-3.5 font-mono text-[13px] leading-[21px] text-[var(--ink)] placeholder:text-[var(--ink-subtle)] focus:border-[var(--ink)] focus:outline-none"
+                      onPaste={handleTextareaPaste}
+                      onDragOver={(e) => {
+                        e.preventDefault();
+                        setDragOverTarget("editor");
+                      }}
+                      onDragLeave={() => {
+                        if (dragOverTarget === "editor") {
+                          setDragOverTarget(null);
+                        }
+                      }}
+                      onDrop={(e) => handleDropFile(e, null)}
+                      placeholder="Paste text copied from Gemini here. You can also Ctrl+V a screenshot, drop an image file, or paste ```mermaid / ```svg diagram blocks..."
+                      className={`min-h-[280px] w-full resize-y rounded-none border bg-[var(--canvas)] p-3.5 font-mono text-[13px] leading-[21px] text-[var(--ink)] placeholder:text-[var(--ink-subtle)] focus:border-[var(--ink)] focus:outline-none ${
+                        dragOverTarget === "editor"
+                          ? "border-[var(--ink)] bg-[var(--surface-elevated)]"
+                          : "border-[var(--hairline)]"
+                      }`}
                     />
                   </div>
                 ) : null}
@@ -755,7 +1134,8 @@ export function CustomNotesSection({ cardId }: CustomNotesSectionProps) {
                       ) : (
                         <p className="text-xs text-[var(--ink-subtle)]">
                           Nothing pasted yet. Paste from Gemini to preview clean
-                          human-readable formatting, formulas, and tables here.
+                          human-readable formatting, formulas, tables, and
+                          diagrams here.
                         </p>
                       )}
                     </div>
@@ -774,18 +1154,18 @@ export function CustomNotesSection({ cardId }: CustomNotesSectionProps) {
             </div>
 
             {/* Dialog Footer */}
-            <div className="flex items-center justify-end gap-2 border-t border-[var(--hairline)] px-5 py-3.5">
+            <div className="flex items-center justify-end gap-2 border-t border-[var(--hairline)] px-4 py-3.5 sm:px-5">
               <button
                 type="button"
-                disabled={saving}
-                onClick={() => setEditor(null)}
-                className="cursor-pointer rounded-sm border border-[var(--hairline)] bg-[var(--surface)] px-3.5 py-2 font-mono text-[11px] font-medium tracking-[0.06em] text-[var(--ink-muted)] uppercase transition-colors duration-100 ease-out hover:border-[var(--hairline-strong)] hover:text-[var(--ink)]"
+                disabled={saving || Boolean(uploadingTarget)}
+                onClick={handleCloseEditor}
+                className="cursor-pointer rounded-sm border border-[var(--hairline)] bg-[var(--surface)] px-3.5 py-2 font-mono text-[11px] font-medium tracking-[0.06em] text-[var(--ink-muted)] uppercase transition-colors duration-100 ease-out hover:border-[var(--hairline-strong)] hover:text-[var(--ink)] disabled:opacity-40"
               >
                 Cancel
               </button>
               <button
                 type="button"
-                disabled={saving || !rawInput.trim()}
+                disabled={saving || Boolean(uploadingTarget) || !rawInput.trim()}
                 onClick={handleSaveModal}
                 className="cursor-pointer rounded-sm border border-[var(--primary-bg)] bg-[var(--primary-bg)] px-4 py-2 font-mono text-[11px] font-medium tracking-[0.06em] text-[var(--primary-fg)] uppercase transition-opacity duration-100 ease-out hover:opacity-85 disabled:opacity-50"
               >
