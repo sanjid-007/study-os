@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "inboxDir": "G:\\My Drive\\Studyos",
-  "lastRunAt": "2026-12-31T13:53:54.626Z",
+  "lastRunAt": "2026-12-31T13:59:02.881Z",
   "processedFiles": {
     "551b2fee1a3612230e6aea01f2f413ea4c452dc81b9722cafcfbb3dc2662dd73": {
       "fileName": "File_000.png",
@@ -1790,6 +1790,69 @@
         "brdb-ap-2023-q4",
         "brdb-ap-2023-q5",
         "brdb-ap-2023-q6"
+      ],
+      "status": "ingested"
+    },
+    "d472d0a6b8aa11b6ef328c250be44b379a4ab28445ee007c9b6071e8c241fac2": {
+      "fileName": "IMG_2419.JPG",
+      "relativePath": "Part 3/IMG_2419.JPG",
+      "ingestedAt": "2026-12-31T13:59:02.881Z",
+      "cardIds": [
+        "desco-ae-2023-q1a",
+        "desco-ae-2023-q1b",
+        "desco-ae-2023-q2"
+      ],
+      "status": "ingested"
+    },
+    "2875e69b93b42cde70db4f5dcb07839b9fe07ab094b562728d74e51e25cc0a31": {
+      "fileName": "IMG_2420.JPG",
+      "relativePath": "Part 3/IMG_2420.JPG",
+      "ingestedAt": "2026-12-31T13:59:02.881Z",
+      "cardIds": [
+        "desco-ae-2023-q3",
+        "desco-ae-2023-q4",
+        "desco-ae-2023-q5",
+        "desco-sae-2023-q1",
+        "desco-sae-2023-q2",
+        "desco-sae-2023-q3",
+        "desco-sae-2023-q4",
+        "desco-sae-2023-q5",
+        "desco-sae-2023-q6"
+      ],
+      "status": "ingested"
+    },
+    "2098feb1305502292e1b8bfaf205584e6be27e8e28b6b10a9fe61323d5da9bd1": {
+      "fileName": "IMG_2421.JPG",
+      "relativePath": "Part 3/IMG_2421.JPG",
+      "ingestedAt": "2026-12-31T13:59:02.881Z",
+      "cardIds": [
+        "mra-sco-2023-q1",
+        "mra-sco-2023-q2",
+        "mra-sco-2023-q3",
+        "mra-sco-2023-q4"
+      ],
+      "status": "ingested"
+    },
+    "9e25bca5c4abf82293cf9185d5438edd1f79a17a8e54254ee591bbdab90d444a": {
+      "fileName": "IMG_2422.JPG",
+      "relativePath": "Part 3/IMG_2422.JPG",
+      "ingestedAt": "2026-12-31T13:59:02.881Z",
+      "cardIds": [
+        "mra-sco-2023-q5",
+        "mra-sco-2023-q6",
+        "mra-sco-2023-q7",
+        "mra-sco-2023-q8"
+      ],
+      "status": "ingested"
+    },
+    "70df4b5063ac5eae0a01173fb45a30c69d744f11d92198a9e5edf98418a69d20": {
+      "fileName": "IMG_2423.JPG",
+      "relativePath": "Part 3/IMG_2423.JPG",
+      "ingestedAt": "2026-12-31T13:59:02.881Z",
+      "cardIds": [
+        "mra-sco-2023-q9",
+        "mra-sco-2023-q10",
+        "mra-sco-2023-q11"
       ],
       "status": "ingested"
     }
