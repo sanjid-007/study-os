@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "inboxDir": "G:\\My Drive\\Studyos",
-  "lastRunAt": "2026-12-31T13:48:00.198Z",
+  "lastRunAt": "2026-12-31T13:53:54.626Z",
   "processedFiles": {
     "551b2fee1a3612230e6aea01f2f413ea4c452dc81b9722cafcfbb3dc2662dd73": {
       "fileName": "File_000.png",
@@ -1719,6 +1719,77 @@
         "pubali-hw-2023-q3",
         "pubali-hw-2023-q4",
         "pubali-hw-2023-q5"
+      ],
+      "status": "ingested"
+    },
+    "e94ff10c6f9925bc9a5afcc4141807eb68c7f82b04f523a3c2ba01c28838c6b9": {
+      "fileName": "IMG_2413.JPG",
+      "relativePath": "Part 3/IMG_2413.JPG",
+      "ingestedAt": "2026-12-31T13:53:54.626Z",
+      "cardIds": [
+        "pubali-hw-2023-q6",
+        "pubali-hw-2023-q7",
+        "pubali-sqa-2023-q1"
+      ],
+      "status": "ingested"
+    },
+    "6cc771ea6d5a23fe409c20240b388f49526d9c3a29523bc8795eedca3e1b2bd0": {
+      "fileName": "IMG_2414.JPG",
+      "relativePath": "Part 3/IMG_2414.JPG",
+      "ingestedAt": "2026-12-31T13:53:54.626Z",
+      "cardIds": [
+        "pubali-sqa-2023-q2",
+        "pubali-sqa-2023-q3",
+        "pubali-sqa-2023-q4",
+        "pubali-sqa-2023-q5"
+      ],
+      "status": "ingested"
+    },
+    "dacb51023249e72b6ca65f644c16da65b326aef2ebf3c3307a6bf332b03cbac5": {
+      "fileName": "IMG_2415.JPG",
+      "relativePath": "Part 3/IMG_2415.JPG",
+      "ingestedAt": "2026-12-31T13:53:54.626Z",
+      "cardIds": [
+        "pubali-sqa-2023-q6",
+        "mongla-ap-2023-q1",
+        "mongla-ap-2023-q2",
+        "mongla-ap-2023-q3"
+      ],
+      "status": "ingested"
+    },
+    "2d888bbbd3d67c56435bc742a86a95820138e82bfcad533e69b361c923f88b28": {
+      "fileName": "IMG_2416.JPG",
+      "relativePath": "Part 3/IMG_2416.JPG",
+      "ingestedAt": "2026-12-31T13:53:54.626Z",
+      "cardIds": [
+        "mongla-ap-2023-q4",
+        "mongla-ap-2023-q5",
+        "mongla-ap-2023-q6",
+        "mongla-ap-2023-q7"
+      ],
+      "status": "ingested"
+    },
+    "f9c5ffc18f0a37a1201128e348ecee15ca9e2d1e7aff5847704a16faaa03f312": {
+      "fileName": "IMG_2417.JPG",
+      "relativePath": "Part 3/IMG_2417.JPG",
+      "ingestedAt": "2026-12-31T13:53:54.626Z",
+      "cardIds": [
+        "mongla-ap-2023-q8",
+        "baera-2023-q1",
+        "brdb-ap-2023-q1",
+        "brdb-ap-2023-q2",
+        "brdb-ap-2023-q3"
+      ],
+      "status": "ingested"
+    },
+    "4276093d5d5a2fb09317f7bc2d4cf6b362c34658af1cac1d9d9f8ebb0223f421": {
+      "fileName": "IMG_2418.JPG",
+      "relativePath": "Part 3/IMG_2418.JPG",
+      "ingestedAt": "2026-12-31T13:53:54.626Z",
+      "cardIds": [
+        "brdb-ap-2023-q4",
+        "brdb-ap-2023-q5",
+        "brdb-ap-2023-q6"
       ],
       "status": "ingested"
     }
