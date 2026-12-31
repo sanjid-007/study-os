@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "inboxDir": "G:\\My Drive\\Studyos",
-  "lastRunAt": "2026-12-31T09:18:43.892Z",
+  "lastRunAt": "2026-12-31T09:28:28.119Z",
   "processedFiles": {
     "551b2fee1a3612230e6aea01f2f413ea4c452dc81b9722cafcfbb3dc2662dd73": {
       "fileName": "File_000.png",
@@ -1132,6 +1132,119 @@
         "dmtcl-2023-q1",
         "dmtcl-2023-q2",
         "dmtcl-2023-q3"
+      ],
+      "status": "ingested"
+    },
+    "df93108d285081f8f46192e46aae7edacd242cb2c08f06b763730b9cfe8b35bb": {
+      "fileName": "IMG_2368.JPG",
+      "relativePath": "Part 3/IMG_2368.JPG",
+      "ingestedAt": "2026-12-31T09:28:28.119Z",
+      "cardIds": [
+        "dmtcl-2023-q4",
+        "dmtcl-2023-q5",
+        "dmtcl-2023-q6",
+        "dmtcl-2023-q7",
+        "dmtcl-2023-q8",
+        "dmtcl-2023-q9",
+        "bcs43-ict-2023-q1",
+        "bcs43-ict-2023-q2"
+      ],
+      "status": "ingested"
+    },
+    "e89cdbef05100fece4555ee13e5d43205bddd3f74881d4422e773f38add1624e": {
+      "fileName": "IMG_2369.JPG",
+      "relativePath": "Part 3/IMG_2369.JPG",
+      "ingestedAt": "2026-12-31T09:28:28.119Z",
+      "cardIds": [
+        "bcs43-ict-2023-q2",
+        "bcs43-ict-2023-q3",
+        "bcs43-ict-2023-q4",
+        "bcs43-ict-2023-q5",
+        "bcs43-ict-2023-q6",
+        "bcs43-ict-2023-q7",
+        "bpsc-ap-cse-2023-q1a",
+        "bpsc-ap-cse-2023-q1b"
+      ],
+      "status": "ingested"
+    },
+    "eaf4a6a5de8370ed2c18eeedcbdd6dfe6b8ad13d411e8eab8fa1c657280a7d8e": {
+      "fileName": "IMG_2370.JPG",
+      "relativePath": "Part 3/IMG_2370.JPG",
+      "ingestedAt": "2026-12-31T09:28:28.119Z",
+      "cardIds": [
+        "bpsc-ap-cse-2023-q1b",
+        "bpsc-ap-cse-2023-q2a",
+        "bpsc-ap-cse-2023-q2b",
+        "bpsc-ap-cse-2023-q3a"
+      ],
+      "status": "ingested"
+    },
+    "aad745d6176efb3e2ddc69ff5014872e7599206985434cd2ce78c2c33b570fa2": {
+      "fileName": "IMG_2371.JPG",
+      "relativePath": "Part 3/IMG_2371.JPG",
+      "ingestedAt": "2026-12-31T09:28:28.119Z",
+      "cardIds": [
+        "bpsc-ap-cse-2023-q3a",
+        "bpsc-ap-cse-2023-q3b",
+        "bpsc-ap-cse-2023-q4a",
+        "bpsc-ap-cse-2023-q4b"
+      ],
+      "status": "ingested"
+    },
+    "df2dfc769b253aa22c9796d244db2174baacbfb2d0658c9e1c1b319157c9752e": {
+      "fileName": "IMG_2372.JPG",
+      "relativePath": "Part 3/IMG_2372.JPG",
+      "ingestedAt": "2026-12-31T09:28:28.119Z",
+      "cardIds": [
+        "bpsc-ap-cse-2023-q4b",
+        "bpsc-ap-cse-2023-q5a",
+        "bpsc-ap-cse-2023-q5b",
+        "bpsc-ap-cse-2023-q6a",
+        "bpsc-ap-cse-2023-q6b"
+      ],
+      "status": "ingested"
+    },
+    "fa4e8ecadd040656a9e3208bf203e5ce003c0ff214b4070f691f62e40c0da015": {
+      "fileName": "IMG_2373.JPG",
+      "relativePath": "Part 3/IMG_2373.JPG",
+      "ingestedAt": "2026-12-31T09:28:28.119Z",
+      "cardIds": [
+        "bpsc-ap-cse-2023-q6b",
+        "bpsc-ap-cse-2023-q7a",
+        "bpsc-ap-cse-2023-q7b",
+        "bpsc-ap-cse-2023-q8a",
+        "bpsc-ap-cse-2023-q8b",
+        "bpsc-ap-ict-2023-q1a",
+        "bpsc-ap-ict-2023-q1b"
+      ],
+      "status": "ingested"
+    },
+    "237728a2a15f633ce6cf7e66e75df9afc2eb10e3cd4a534e8feb5ece172eb64d": {
+      "fileName": "IMG_2374.JPG",
+      "relativePath": "Part 3/IMG_2374.JPG",
+      "ingestedAt": "2026-12-31T09:28:28.119Z",
+      "cardIds": [
+        "bpsc-ap-ict-2023-q1b",
+        "bpsc-ap-ict-2023-q2a",
+        "bpsc-ap-ict-2023-q2b",
+        "bpsc-ap-ict-2023-q3a",
+        "bpsc-ap-ict-2023-q3b",
+        "bpsc-ap-ict-2023-q4a"
+      ],
+      "status": "ingested"
+    },
+    "6df72aa11828d960f4ebf38e97427d8baa3e2d52984e8133b2f8560519a73330": {
+      "fileName": "IMG_2375.JPG",
+      "relativePath": "Part 3/IMG_2375.JPG",
+      "ingestedAt": "2026-12-31T09:28:28.119Z",
+      "cardIds": [
+        "bpsc-ap-ict-2023-q4a",
+        "bpsc-ap-ict-2023-q4b",
+        "bpsc-ap-ict-2023-q5a",
+        "bpsc-ap-ict-2023-q5b",
+        "bpsc-ap-ict-2023-q5c",
+        "bpsc-ap-ict-2023-q6a",
+        "bpsc-ap-ict-2023-q6b"
       ],
       "status": "ingested"
     }

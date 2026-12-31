@@ -1,0 +1,131 @@
+---
+id: bpsc-ap-cse-2023-q1b
+title: Tasks of Linker and Loader With Pipeline Diagram and Examples
+track: ict
+trackLabel: ICT & Computer
+subject: operating-systems
+subjectLabel: Operating Systems
+topic: Program Linking, Loading & Execution Pipeline
+itemType: written
+category: previous-year
+difficulty: easy
+examSlug: bpsc-ap-cse-2023
+examInstitute: "BPSC (Multiple Ministry)"
+examPost: "Assistant Programmer (CSE)"
+examYear: 2023
+examDate: "2023-07-19"
+examAuthority: "BPSC"
+questionOrder: 2
+hasErrata: false
+inMistakeVault: false
+quickSummary: "1. A Linker combines one or more compiled object files (.o/.obj) and library routines (e.g., printf from libc) into a single executable file by resolving external symbols and merging memory sections.\n2. A Loader is an OS component that allocates RAM, loads that executable file from disk into main memory, adjusts runtime addresses (relocation), and transfers CPU control to the entry point (main).\n3. Linkers come in Static (Linkage Editor) and Dynamic forms; Loaders come in Absolute, Relocatable, and Dynamic/Runtime loading types."
+memoryHook: "The Linker is the Bookbinder who stitches separate printed chapters and reference appendices into one finished book on the shelf (disk), while the Loader is the Librarian who carries that finished book to your study desk (RAM) and opens it straight to Page 1!"
+version: 1
+tags:
+  - linker
+  - loader
+  - compiler-pipeline
+  - operating-systems
+  - system-software
+  - bpsc-ap-cse
+  - bpsc
+  - written
+---
+
+## Problem Statement
+
+What are the **tasks of linker and loader**? Describe briefly using **examples**. *(5 marks)*
+
+## 1. The Full Real-Life Story First (Zero IT Jargon)
+
+**Scene 1 — Writing a Book in Separate Chapters:** Imagine three authors writing a big textbook together. Author 1 writes Chapter 1 and drops a note saying *"See the Multiplication Table in the Appendix."* Author 2 writes Chapter 2. Both chapters are printed as loose stacks of pages — neither author knows the exact final page numbers yet because the pages have not been stitched together!
+
+**Scene 2 — The Bookbinder (Creating the Finished Book):** Next, a **Bookbinder** collects Chapter 1, Chapter 2, and the shared Reference Appendix from the print shop. The Bookbinder stitches them into one complete bound book, replaces every blank placeholder (*"See Multiplication Table"*) with its exact final page number (*"See Page 142"*), and places the finished book on the library shelf. Notice that nobody is reading the book yet — it is simply ready to be read!
+
+**Scene 3 — The Desk Librarian (Bringing the Book to Life):** Finally, when a student asks to study that book, the **Desk Librarian** clears space on the student's study table, fetches the finished book off the shelf, places it onto the table, updates any desk bookmark tags if the table position shifts, and flips it open straight to Page 1 so the student can begin reading immediately.
+
+## 2. Connecting the Story to Real IT Terms
+
+| In Our Real-Life Story | Real IT / Exam Term |
+|---|---|
+| Loose printed chapters with blank page-number placeholders | **Object Files** (`.o` / `.obj`) produced by Compiler/Assembler with unresolved external references. |
+| Shared Reference Appendix from the print shop | **System / Standard Libraries** (e.g., `libc` containing `printf`, `math.h` containing `sqrt`). |
+| Bookbinder stitching chapters & filling exact page numbers | **Linker** — resolves external symbols, relocates sections, and produces one **Executable File** (`.exe` / ELF). |
+| Finished bound book sitting quietly on the shelf | **Executable File on Secondary Storage (Disk/SSD)**. |
+| Desk Librarian clearing table space, bringing the book & opening Page 1 | **Loader** (OS component) — allocates RAM, copies executable into **Main Memory**, adjusts base addresses, and jumps to entry point. |
+
+## 3. Full Technical Explanation, Proof, Walkthrough & Why / Why Not
+
+### Program Build-to-Run Pipeline
+
+```text
+  Source Code (.c)        Object Code (.o)          Executable (.exe/ELF)      Running Process
++------------------+    +------------------+       +---------------------+    +---------------+
+| main.c, utils.c  |--->| Compiler /       |------>|       LINKER        |--->|    LOADER     |---> [ Main Memory (RAM) ]
++------------------+    | Assembler        |       | (Resolves symbols & |    | (Allocates RAM|     Code, Data, Heap, Stack
+                        +------------------+       |  merges sections)   |    |  & starts CPU)|
+                                                   +---------------------+    +---------------+
+                                                             ^
+                                                             |
+                                                   [ Standard Libraries ]
+                                                    (libc, libm, DLL/SO)
+```
+
+### Tasks of a Linker
+
+A **Linker** is a system utility program that takes one or more **object files** (generated by a compiler/assembler) along with required **library files** and combines them into a **single executable file**.
+
+**Core Tasks of the Linker:**
+1. **Symbol Resolution:** Matches every external function call or global variable reference in one object file with its actual definition in another object file or library. (If a symbol is missing, the linker throws an *"undefined reference"* error.)
+2. **Combining Object Modules:** Merges code (`.text`), initialized data (`.data`), and uninitialized data (`.bss`) sections from multiple `.o` files into unified program segments.
+3. **Relocation (Address Binding):** Assigns relative or final memory addresses to functions and variables inside the combined executable address space.
+4. **Library Integration:** Connects standard or third-party code via two main linker types:
+   - **Static Linker (Linkage Editor):** Copies library code directly into the executable (larger file, self-contained).
+   - **Dynamic Linker:** Records references to shared libraries (`.dll` on Windows, `.so` on Linux) to be resolved at load/run time (smaller executable, shared in RAM).
+
+**Concrete Linker Example:**
+Suppose `main.c` calls `add(5, 3)` (defined in `math_utils.c`) and `printf(...)` (defined in the C standard library `libc`). The compiler compiles `main.c -> main.o` and `math_utils.c -> math_utils.o` independently. The **linker** (`ld` / `gcc`) combines `main.o`, `math_utils.o`, and `libc` so `main.o`'s call to `add` points to `math_utils.o` and its call to `printf` links to `libc`, outputting one runnable `app.exe`.
+
+### Tasks of a Loader
+
+A **Loader** is a vital component of the **Operating System** responsible for bringing an **executable file** from secondary storage into **main memory (RAM)** and preparing it for CPU execution.
+
+**Core Tasks of the Loader:**
+1. **Memory Allocation:** Requests and reserves sufficient space in main memory (RAM) for the program's code, data, stack, and heap segments.
+2. **Loading into RAM:** Reads the executable's machine instructions and initialized data from disk into the allocated RAM frames.
+3. **Address Relocation (Rebasing):** Adjusts address-dependent instructions and pointers to match the actual physical/virtual base memory address assigned by the OS (important for ASLR and shared memory).
+4. **Dynamic Library Binding & Initialization:** Loads any required shared libraries (`.dll`/`.so`), sets up command-line arguments (`argc`, `argv`), and transfers CPU control (sets the Program Counter) to the program's entry point (`_start` -> `main`).
+
+**Three Main Types of Loaders:**
+- **Absolute Loader:** Loads code strictly at fixed hardcoded memory addresses (simple, inflexible).
+- **Relocatable Loader:** Can place the program at *any* free memory region by adjusting addresses at load time.
+- **Dynamic / Run-Time Loader:** Loads modules or shared libraries on demand *only when actually called* during execution (saves RAM).
+
+**Concrete Loader Example:**
+When you double-click `app.exe` (or run `./app` in Linux), the OS **loader** reads the ELF/PE header, allocates RAM pages, loads `app`'s machine instructions and `libc.so` into memory, relocates jump addresses, and hands the CPU's Program Counter to `main()` so the program actually prints output.
+
+### Linker vs. Loader Summary Table
+
+| Aspect | Linker | Loader |
+|---|---|---|
+| **Primary Role** | Generates an **executable file** on disk | Loads the executable into **RAM** for execution |
+| **Input** | Object files (`.o`/`.obj`) + Libraries | Executable file (`.exe` / ELF) |
+| **Output** | Single executable file | Running process in main memory |
+| **When It Runs** | Build time (after compilation) | Execution time (when user launches program) |
+| **Part of** | Compiler toolchain (e.g., GNU `ld`) | Operating System kernel/runtime |
+
+### Why This Works & Why Not
+
+- **Why separating Compilation, Linking, and Loading works:** Large projects with 1,000 source files only need to recompile the *one* modified file into `.o` and re-link, saving hours; and separating the OS Loader lets the same compiled executable run safely anywhere in RAM alongside dozens of other programs.
+- **Why skipping linking or loading fails:** Without a linker, separate source files and standard libraries like `printf` could never talk to each other; without an OS loader, an executable file would stay lifeless bytes on disk forever.
+
+## 4. Written Exam Blueprint & Common Traps
+
+### Full-Marks Exam Sheet Checklist
+1. Draw the 5-box **Compiler -> Object Code -> Linker -> Executable -> Loader -> Memory** diagram right at the top.
+2. List 3–4 crisp tasks for **Linker** (mention Static/Linkage Editor vs. Dynamic Linker) and 3–4 crisp tasks for **Loader** (mention Absolute, Relocatable, and Dynamic Loaders).
+3. Include a concrete **C example** (`main.o` + `libc` `printf` linked into `app.exe`, then loaded into RAM by the OS loader) because the prompt explicitly asks for *examples*.
+
+### High-Yield Exam Traps
+- **Trap 1 — Reversing their order:** The **Linker** ALWAYS runs *before* the **Loader** (Linker produces the executable; Loader puts that executable into RAM).
+- **Trap 2 — Omitting concrete examples:** The prompt specifically says *"Describe briefly using examples"* — always mention `.o` + `printf`/`libc` for linking and launching `app.exe`/loading `.dll`/`.so` into RAM for loading.
