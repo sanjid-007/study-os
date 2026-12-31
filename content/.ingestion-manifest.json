@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "inboxDir": "G:\\My Drive\\Studyos",
-  "lastRunAt": "2026-12-31T13:43:31.880Z",
+  "lastRunAt": "2026-12-31T13:48:00.198Z",
   "processedFiles": {
     "551b2fee1a3612230e6aea01f2f413ea4c452dc81b9722cafcfbb3dc2662dd73": {
       "fileName": "File_000.png",
@@ -1658,6 +1658,67 @@
         "cb-ame-2023-q5",
         "cb-ame-2023-q6",
         "cb-ame-2023-q7"
+      ],
+      "status": "ingested"
+    },
+    "fddb1e6745ae6bbd744b1675ab16ffaae3be792618a8e20e77aec29cbd121c30": {
+      "fileName": "IMG_2409.JPG",
+      "relativePath": "Part 3/IMG_2409.JPG",
+      "ingestedAt": "2026-12-31T13:48:00.198Z",
+      "cardIds": [
+        "cb-ame-2023-q8",
+        "cb-ame-2023-q9",
+        "cb-ame-2023-q10",
+        "cb-ame-2023-q11",
+        "cb-ame-2023-q12",
+        "bitac-ap-2023-q1",
+        "bitac-ap-2023-q2"
+      ],
+      "status": "ingested"
+    },
+    "347e9804fa905212c02c1f2c548609d586cf97e638587f73bf6c268ed37a0914": {
+      "fileName": "IMG_2410.JPG",
+      "relativePath": "Part 3/IMG_2410.JPG",
+      "ingestedAt": "2026-12-31T13:48:00.198Z",
+      "cardIds": [
+        "bitac-ap-2023-q3",
+        "bitac-ap-2023-q4",
+        "bitac-ap-2023-q5",
+        "bepza-2023-q1"
+      ],
+      "status": "ingested"
+    },
+    "1f667616c21c3ed5ace47332bbd8e3e1f280ca9d79d60d2bbfbdedaf819bb3a6": {
+      "fileName": "IMG_2411.JPG",
+      "relativePath": "Part 3/IMG_2411.JPG",
+      "ingestedAt": "2026-12-31T13:48:00.198Z",
+      "cardIds": [
+        "bepza-2023-q2",
+        "bepza-2023-q3",
+        "bepza-2023-q4",
+        "bepza-2023-q5",
+        "bepza-2023-q6",
+        "egcb-2023-q1",
+        "egcb-2023-q2",
+        "egcb-2023-q3",
+        "egcb-2023-q4",
+        "egcb-2023-q5",
+        "egcb-2023-q6",
+        "egcb-2023-q7",
+        "egcb-2023-q8"
+      ],
+      "status": "ingested"
+    },
+    "e58e105ed9733f6f32224f6d79a23c3e1c2bba243b52e8da7bafa29c4e02be66": {
+      "fileName": "IMG_2412.JPG",
+      "relativePath": "Part 3/IMG_2412.JPG",
+      "ingestedAt": "2026-12-31T13:48:00.198Z",
+      "cardIds": [
+        "pubali-hw-2023-q1",
+        "pubali-hw-2023-q2",
+        "pubali-hw-2023-q3",
+        "pubali-hw-2023-q4",
+        "pubali-hw-2023-q5"
       ],
       "status": "ingested"
     }
