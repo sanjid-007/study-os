@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "inboxDir": "G:\\My Drive\\Studyos",
-  "lastRunAt": "2026-12-31T09:43:04.024Z",
+  "lastRunAt": "2026-12-31T13:43:31.880Z",
   "processedFiles": {
     "551b2fee1a3612230e6aea01f2f413ea4c452dc81b9722cafcfbb3dc2662dd73": {
       "fileName": "File_000.png",
@@ -1465,6 +1465,199 @@
         "sj-officer-it-2023-q9",
         "sj-officer-it-2023-q10",
         "sj-officer-it-2023-q11"
+      ],
+      "status": "ingested"
+    },
+    "ba79dc56e8fdb72cd5b8876ccfbd05eadf2b1bf8408b0a7e54b579b348bb6f81": {
+      "fileName": "IMG_2394.JPG",
+      "relativePath": "Part 3/IMG_2394.JPG",
+      "ingestedAt": "2026-12-31T13:43:31.880Z",
+      "cardIds": [
+        "sj-officer-it-2023-q12",
+        "sj-officer-it-2023-q13",
+        "sj-officer-it-2023-q14",
+        "rupali-ane-2023-q1"
+      ],
+      "status": "ingested"
+    },
+    "99de52f2f2f07e5bfeccd9e034216cbd7f62989cf1f3ae824a37a9e364c48576": {
+      "fileName": "IMG_2395.JPG",
+      "relativePath": "Part 3/IMG_2395.JPG",
+      "ingestedAt": "2026-12-31T13:43:31.880Z",
+      "cardIds": [
+        "rupali-ane-2023-q2",
+        "rupali-ane-2023-q3",
+        "rupali-ane-2023-q4"
+      ],
+      "status": "ingested"
+    },
+    "4b2dd1d8a8a81fc944f097169077b0b31008c9a0b355b7405a17b23e838c0203": {
+      "fileName": "IMG_2396.JPG",
+      "relativePath": "Part 3/IMG_2396.JPG",
+      "ingestedAt": "2026-12-31T13:43:31.880Z",
+      "cardIds": [
+        "rupali-ane-2023-q5",
+        "rupali-ane-2023-q6"
+      ],
+      "status": "ingested"
+    },
+    "ca909ced3a17fa844ef99aca2520a59fbcba32d95e0da54de509d570ae6b3387": {
+      "fileName": "IMG_2397.JPG",
+      "relativePath": "Part 3/IMG_2397.JPG",
+      "ingestedAt": "2026-12-31T13:43:31.880Z",
+      "cardIds": [
+        "rupali-ane-2023-q7",
+        "rupali-ane-2023-q8"
+      ],
+      "status": "ingested"
+    },
+    "40b68494bdeabdb2b4e4a9bdee1db0b3c4b404c9ec4aa85d07a572df54caf351": {
+      "fileName": "IMG_2398.JPG",
+      "relativePath": "Part 3/IMG_2398.JPG",
+      "ingestedAt": "2026-12-31T13:43:31.880Z",
+      "cardIds": [
+        "rupali-ane-2023-q9",
+        "rupali-ane-2023-q10",
+        "rupali-ane-2023-q11"
+      ],
+      "status": "ingested"
+    },
+    "8103eb602aef8a1946d82339e736a3834fc00bb1c73128734c1d9004239f2d9c": {
+      "fileName": "IMG_2399.JPG",
+      "relativePath": "Part 3/IMG_2399.JPG",
+      "ingestedAt": "2026-12-31T13:43:31.880Z",
+      "cardIds": [
+        "rupali-ane-2023-q12",
+        "rupali-ane-2023-q13"
+      ],
+      "status": "ingested"
+    },
+    "adb4d258eabd2dfa69107c7c2e1e4ce7353511871a57a9d4d4bc5a01274f9f85": {
+      "fileName": "IMG_2400.JPG",
+      "relativePath": "Part 3/IMG_2400.JPG",
+      "ingestedAt": "2026-12-31T13:43:31.880Z",
+      "cardIds": [
+        "rupali-ane-2023-q14",
+        "rupali-ane-2023-q15"
+      ],
+      "status": "ingested"
+    },
+    "a55f3b53c67f67d600294f8f9a14680228213f366c30e8fa05a5af68b7c4629f": {
+      "fileName": "IMG_2401.JPG",
+      "relativePath": "Part 3/IMG_2401.JPG",
+      "ingestedAt": "2026-12-31T13:43:31.880Z",
+      "cardIds": [
+        "rupali-ane-2023-q16",
+        "rupali-ane-2023-q17"
+      ],
+      "status": "ingested"
+    },
+    "27241855ba8cbbaed7bafae81440d91da08c54727c35e5a97d6b148a96a6c0e0": {
+      "fileName": "IMG_2402.JPG",
+      "relativePath": "Part 3/IMG_2402.JPG",
+      "ingestedAt": "2026-12-31T13:43:31.880Z",
+      "cardIds": [
+        "bcc-ap-2023-q1",
+        "bcc-ap-2023-q2",
+        "bcc-ap-2023-q3",
+        "bcc-ap-2023-q4",
+        "bcc-ap-2023-q5",
+        "bcc-ap-2023-q6",
+        "bcc-ap-2023-q7"
+      ],
+      "status": "ingested"
+    },
+    "9e9fc295dc521b1c8e8c439924e6937b02480d1c8869a23fc4babe0b884aa44e": {
+      "fileName": "IMG_2403.JPG",
+      "relativePath": "Part 3/IMG_2403.JPG",
+      "ingestedAt": "2026-12-31T13:43:31.880Z",
+      "cardIds": [
+        "bcc-ap-2023-q8",
+        "bcc-ap-2023-q9",
+        "bcc-ap-2023-q10",
+        "bcc-ap-2023-q11",
+        "bcc-ap-2023-q12",
+        "bcc-ap-2023-q13",
+        "bcc-ap-2023-q14",
+        "bcc-ap-2023-q15",
+        "bcc-ap-2023-q16",
+        "bcc-ap-2023-q17",
+        "bcc-ap-2023-q18",
+        "bcc-ap-2023-q19",
+        "bcc-ap-2023-q20",
+        "bcc-ap-2023-q21",
+        "bcc-ap-2023-q22",
+        "bcc-ap-2023-q23",
+        "bcc-ap-2023-q24",
+        "bcc-ap-2023-q25",
+        "bcc-ap-2023-q26"
+      ],
+      "status": "ingested"
+    },
+    "7c173dc4e61a69cca40f3555912a3748de7572884767cdf350787fd097f8e09a": {
+      "fileName": "IMG_2404.JPG",
+      "relativePath": "Part 3/IMG_2404.JPG",
+      "ingestedAt": "2026-12-31T13:43:31.880Z",
+      "cardIds": [
+        "bcc-ap-2023-q27",
+        "bcc-ap-2023-q28",
+        "bcc-ap-2023-q29",
+        "bcc-ap-2023-q30",
+        "bcc-ap-2023-q31",
+        "bcc-ap-2023-q32",
+        "bcc-ap-2023-q33",
+        "bcc-ap-2023-q34",
+        "bcc-ap-2023-q35",
+        "bcc-ap-2023-q36",
+        "bcc-ap-2023-q37",
+        "bcc-ap-2023-q38",
+        "bcc-ap-2023-q39",
+        "rakub-anse-2023-q1",
+        "rakub-anse-2023-q2"
+      ],
+      "status": "ingested"
+    },
+    "5c4f0f8c5c08372ac10e4f5209ad886b808213d4a4f749b1a972de8210bf98a2": {
+      "fileName": "IMG_2405.JPG",
+      "relativePath": "Part 3/IMG_2405.JPG",
+      "ingestedAt": "2026-12-31T13:43:31.880Z",
+      "cardIds": [
+        "rakub-anse-2023-q3",
+        "rakub-anse-2023-q4",
+        "rakub-anse-2023-q5",
+        "rakub-anse-2023-q6"
+      ],
+      "status": "ingested"
+    },
+    "416f9905c72f9fc3ea2dbd71b24ae96e27887e07f4667c171f469aa03510a223": {
+      "fileName": "IMG_2406.JPG",
+      "relativePath": "Part 3/IMG_2406.JPG",
+      "ingestedAt": "2026-12-31T13:43:31.880Z",
+      "cardIds": [
+        "rakub-anse-2023-q7",
+        "cb-ame-2023-q1"
+      ],
+      "status": "ingested"
+    },
+    "22d0a1f74b745ddc146f75ffdb58408c5b0cf994e70d0881e43dc05d45ccd5d8": {
+      "fileName": "IMG_2407.JPG",
+      "relativePath": "Part 3/IMG_2407.JPG",
+      "ingestedAt": "2026-12-31T13:43:31.880Z",
+      "cardIds": [
+        "cb-ame-2023-q2",
+        "cb-ame-2023-q3",
+        "cb-ame-2023-q4"
+      ],
+      "status": "ingested"
+    },
+    "d7e6057db8e7afbe9df2ba03ecb550c9772d2a8b87c134622cba3387ba3e01da": {
+      "fileName": "IMG_2408.JPG",
+      "relativePath": "Part 3/IMG_2408.JPG",
+      "ingestedAt": "2026-12-31T13:43:31.880Z",
+      "cardIds": [
+        "cb-ame-2023-q5",
+        "cb-ame-2023-q6",
+        "cb-ame-2023-q7"
       ],
       "status": "ingested"
     }
