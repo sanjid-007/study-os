@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight } from "lucide-react";
-import { getAllItems, getItemById, getItemsBySubject } from "@/lib/content";
+import { getItemById, getItemsBySubject } from "@/lib/content";
 import { StudyCard } from "@/components/StudyCard";
 
 interface CardPageProps {
@@ -13,12 +13,11 @@ interface CardPageProps {
   }>;
 }
 
+export const dynamicParams = true;
+export const revalidate = false;
+
 export function generateStaticParams() {
-  return getAllItems().map((item) => ({
-    track: item.track,
-    subject: item.subject,
-    id: item.id,
-  }));
+  return [];
 }
 
 export async function generateMetadata({

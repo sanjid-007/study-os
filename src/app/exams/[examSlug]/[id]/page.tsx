@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight } from "lucide-react";
-import { getExamPaperBySlug, getExamPapers } from "@/lib/content";
+import { getExamPaperBySlug } from "@/lib/content";
 import { StudyCard } from "@/components/StudyCard";
 
 interface ExamQuestionPageProps {
@@ -12,16 +12,11 @@ interface ExamQuestionPageProps {
   }>;
 }
 
+export const dynamicParams = true;
+export const revalidate = false;
+
 export function generateStaticParams() {
-  const papers = getExamPapers();
-  return papers.flatMap((paper) => {
-    const detail = getExamPaperBySlug(paper.examSlug);
-    if (!detail) return [];
-    return detail.items.map((item) => ({
-      examSlug: paper.examSlug,
-      id: item.id,
-    }));
-  });
+  return [];
 }
 
 export async function generateMetadata({

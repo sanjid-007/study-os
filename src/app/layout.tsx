@@ -5,7 +5,6 @@ import {
   getExamPapers,
   getFlaggedItems,
   getNavigationTree,
-  getSearchIndex,
 } from "@/lib/content";
 import { AppShell } from "@/components/AppShell";
 import "./globals.css";
@@ -61,7 +60,6 @@ const themeInitScript = `
 export default function RootLayout({ children }: { children: ReactNode }) {
   const tracks = getNavigationTree();
   const papers = getExamPapers();
-  const searchIndex = getSearchIndex();
   const flaggedCount = getFlaggedItems().length;
 
   return (
@@ -77,7 +75,6 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <AppShell
           tracks={tracks}
           papers={papers}
-          searchIndex={searchIndex}
           flaggedCount={flaggedCount}
         >
           {children}

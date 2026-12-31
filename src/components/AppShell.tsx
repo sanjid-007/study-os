@@ -15,7 +15,6 @@ import { usePathname } from "next/navigation";
 import { ChevronRight, Menu, Search, X } from "lucide-react";
 import type {
   ExamPaperSummary,
-  SearchIndexItem,
   TrackSummary,
 } from "@/lib/schema";
 import { ThemeToggle } from "@/components/ThemeToggle";
@@ -89,7 +88,6 @@ function getServerSidebarWidth(): number {
 interface AppShellProps {
   tracks: TrackSummary[];
   papers: ExamPaperSummary[];
-  searchIndex: SearchIndexItem[];
   flaggedCount: number;
   children: ReactNode;
 }
@@ -373,7 +371,6 @@ function SidebarContent({
 export function AppShell({
   tracks,
   papers,
-  searchIndex,
   flaggedCount,
   children,
 }: AppShellProps) {
@@ -648,7 +645,6 @@ export function AppShell({
       </div>
 
       <CommandPalette
-        items={searchIndex}
         papers={papers}
         open={searchOpen}
         onClose={handleCloseSearch}

@@ -6,10 +6,38 @@ import { ArrowRight, FileText, Search, X } from "lucide-react";
 import type { ExamPaperSummary, SearchIndexItem } from "@/lib/schema";
 
 interface CommandPaletteProps {
-  items: SearchIndexItem[];
   papers: ExamPaperSummary[];
   open: boolean;
   onClose: () => void;
+}
+
+const UNFILTERED_CARD_LIMIT = 50;
+
+let cachedSearchItems: SearchIndexItem[] | null = null;
+let inFlightSearchPromise: Promise<SearchIndexItem[]> | null = null;
+
+function loadSearchIndex(): Promise<SearchIndexItem[]> {
+  if (cachedSearchItems !== null) {
+    return Promise.resolve(cachedSearchItems);
+  }
+  if (!inFlightSearchPromise) {
+    inFlightSearchPromise = fetch("/api/search-index")
+      .then((res) => {
+        if (!res.ok) {
+          throw new Error(`Failed to load search index (${res.status})`);
+        }
+        return res.json() as Promise<SearchIndexItem[]>;
+      })
+      .then((data) => {
+        cachedSearchItems = data;
+        return data;
+      })
+      .catch((err) => {
+        inFlightSearchPromise = null;
+        throw err;
+      });
+  }
+  return inFlightSearchPromise;
 }
 
 type SearchResultEntry =
@@ -40,13 +68,37 @@ export function SearchTriggerButton() {
 }
 
 function CommandPaletteDialog({
-  items,
   papers,
   onClose,
 }: Omit<CommandPaletteProps, "open">) {
   const router = useRouter();
   const [query, setQuery] = useState("");
   const [activeIndex, setActiveIndex] = useState(0);
+  const [items, setItems] = useState<SearchIndexItem[] | null>(
+    () => cachedSearchItems
+  );
+  const [loadError, setLoadError] = useState(false);
+
+  useEffect(() => {
+    if (cachedSearchItems !== null) {
+      return;
+    }
+    let cancelled = false;
+    loadSearchIndex()
+      .then((data) => {
+        if (!cancelled) {
+          setItems(data);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setLoadError(true);
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const normalized = query.trim().toLowerCase();
 
@@ -67,9 +119,15 @@ function CommandPaletteDialog({
     });
   }, [papers, normalized]);
 
-  const matchedItems = useMemo(() => {
-    if (!normalized) return items;
-    return items.filter((item) => {
+  const { matchedItems, totalMatchedCards } = useMemo(() => {
+    const source = items ?? [];
+    if (!normalized) {
+      return {
+        matchedItems: source.slice(0, UNFILTERED_CARD_LIMIT),
+        totalMatchedCards: source.length,
+      };
+    }
+    const filtered = source.filter((item) => {
       const haystack = [
         item.id,
         item.title,
@@ -84,6 +142,10 @@ function CommandPaletteDialog({
         .toLowerCase();
       return haystack.includes(normalized);
     });
+    return {
+      matchedItems: filtered,
+      totalMatchedCards: filtered.length,
+    };
   }, [items, normalized]);
 
   const flatResults = useMemo<SearchResultEntry[]>(() => {
@@ -264,10 +326,20 @@ function CommandPaletteDialog({
                 </div>
               ) : null}
 
-              {matchedItems.length > 0 ? (
+              {items === null && !loadError ? (
+                <div className="px-4 py-4 font-mono text-[11px] tracking-[0.08em] text-[var(--ink-muted)] uppercase">
+                  LOADING STUDY CARD INDEX...
+                </div>
+              ) : loadError ? (
+                <div className="px-4 py-4 font-mono text-[11px] tracking-[0.08em] text-[var(--ink-muted)] uppercase">
+                  COULD NOT LOAD STUDY CARD INDEX
+                </div>
+              ) : matchedItems.length > 0 ? (
                 <div>
                   <div className="border-b border-[var(--hairline)] bg-[var(--surface-elevated)] px-4 py-2 font-mono text-[11px] leading-[14px] font-medium tracking-[0.08em] text-[var(--ink-muted)] uppercase tabular-nums">
-                    STUDY CARDS ({String(matchedItems.length).padStart(2, "0")})
+                    {normalized
+                      ? `STUDY CARDS (${String(totalMatchedCards).padStart(2, "0")})`
+                      : `STUDY CARDS (SHOWING ${String(matchedItems.length).padStart(2, "0")} OF ${String(totalMatchedCards).padStart(2, "0")} — TYPE TO FILTER ALL)`}
                   </div>
                   <ul className="divide-y divide-[var(--hairline)]">
                     {matchedItems.map((item, idx) => {
@@ -343,7 +415,6 @@ function CommandPaletteDialog({
 }
 
 export function CommandPalette({
-  items,
   papers,
   open,
   onClose,
@@ -352,7 +423,5 @@ export function CommandPalette({
     return null;
   }
 
-  return (
-    <CommandPaletteDialog items={items} papers={papers} onClose={onClose} />
-  );
+  return <CommandPaletteDialog papers={papers} onClose={onClose} />;
 }
