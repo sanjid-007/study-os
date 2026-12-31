@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "inboxDir": "G:\\My Drive\\Studyos",
-  "lastRunAt": "2026-12-31T09:11:02.956Z",
+  "lastRunAt": "2026-12-31T09:18:43.892Z",
   "processedFiles": {
     "551b2fee1a3612230e6aea01f2f413ea4c452dc81b9722cafcfbb3dc2662dd73": {
       "fileName": "File_000.png",
@@ -1002,6 +1002,136 @@
       "cardIds": [
         "bpdb-2023-q13",
         "bpdb-2023-q14"
+      ],
+      "status": "ingested"
+    },
+    "e5b207f60d5232c373feb082a2f8d3bec6d9f1a59d3a0cb0f47e8322c67bb3a6": {
+      "fileName": "IMG_2357.JPG",
+      "relativePath": "Part 3/IMG_2357.JPG",
+      "ingestedAt": "2026-12-31T09:18:43.892Z",
+      "cardIds": [
+        "biwta-2023-q1",
+        "biwta-2023-q2",
+        "biwta-2023-q3"
+      ],
+      "status": "ingested"
+    },
+    "361645f54ce18741fd35e50f7e8c835e6fb47e427e6c9def299982d50c32e91a": {
+      "fileName": "IMG_2358.JPG",
+      "relativePath": "Part 3/IMG_2358.JPG",
+      "ingestedAt": "2026-12-31T09:18:43.892Z",
+      "cardIds": [
+        "biwta-2023-q4",
+        "biwta-2023-q5",
+        "biwta-2023-q6",
+        "biwta-2023-q7"
+      ],
+      "status": "ingested"
+    },
+    "801ef5b6456a6ca456c4a7de9e6422d00a28780e9fe68de97e4ed06db8499348": {
+      "fileName": "IMG_2359.JPG",
+      "relativePath": "Part 3/IMG_2359.JPG",
+      "ingestedAt": "2026-12-31T09:18:43.892Z",
+      "cardIds": [
+        "biwta-2023-q8"
+      ],
+      "status": "ingested"
+    },
+    "ad6dd6ac4f4dc91ae700f17e2d34ed30495b2a984ec89a43498b1414055f5b32": {
+      "fileName": "IMG_2360.JPG",
+      "relativePath": "Part 3/IMG_2360.JPG",
+      "ingestedAt": "2026-12-31T09:18:43.892Z",
+      "cardIds": [
+        "biwta-2023-q9",
+        "bapex-2023-q1",
+        "bapex-2023-q2"
+      ],
+      "status": "ingested"
+    },
+    "a9e46ad9b7d43276f4bab75392fb05e4a5b4de7a91e11213d3caf4ea25d72631": {
+      "fileName": "IMG_2361.JPG",
+      "relativePath": "Part 3/IMG_2361.JPG",
+      "ingestedAt": "2026-12-31T09:18:43.892Z",
+      "cardIds": [
+        "bapex-2023-q3",
+        "bapex-2023-q4",
+        "bapex-2023-q5"
+      ],
+      "status": "ingested"
+    },
+    "b5267ff7adc6ec6963f2dc0be61ab0796a5cc6c010fbcac3f222e9a1dde0e291": {
+      "fileName": "IMG_2362.JPG",
+      "relativePath": "Part 3/IMG_2362.JPG",
+      "ingestedAt": "2026-12-31T09:18:43.892Z",
+      "cardIds": [
+        "bapex-2023-q6",
+        "bapex-2023-q7",
+        "teletalk-2023-q1",
+        "teletalk-2023-q2"
+      ],
+      "status": "ingested"
+    },
+    "50aa3a6f44bd1466656fcd3bd28585c8393cfd8b0fe7de12e6f447fe980b5d0a": {
+      "fileName": "IMG_2363.JPG",
+      "relativePath": "Part 3/IMG_2363.JPG",
+      "ingestedAt": "2026-12-31T09:18:43.892Z",
+      "cardIds": [
+        "teletalk-2023-q3",
+        "teletalk-2023-q4",
+        "teletalk-2023-q5",
+        "teletalk-2023-q6",
+        "teletalk-2023-q7"
+      ],
+      "status": "ingested"
+    },
+    "594b9b29b0104ecdc570d079effc69e19a4c43aa22fd16d63da03a933100132f": {
+      "fileName": "IMG_2364.JPG",
+      "relativePath": "Part 3/IMG_2364.JPG",
+      "ingestedAt": "2026-12-31T09:18:43.892Z",
+      "cardIds": [
+        "teletalk-2023-q8",
+        "breb-2023-q1",
+        "breb-2023-q2"
+      ],
+      "status": "ingested"
+    },
+    "c368ace470e6fa7009a811eb87270377a6670d51408c44a1742b4fd508eec54a": {
+      "fileName": "IMG_2365.JPG",
+      "relativePath": "Part 3/IMG_2365.JPG",
+      "ingestedAt": "2026-12-31T09:18:43.892Z",
+      "cardIds": [
+        "breb-2023-q3",
+        "breb-2023-q4",
+        "breb-2023-q5",
+        "breb-2023-q6",
+        "breb-2023-q7",
+        "milkvita-2023-q1"
+      ],
+      "status": "ingested"
+    },
+    "19db9ff2a2c19d1e5de4942a4a5cc0f8311a7fb50b3205ecf5b9bc50094e8b4c": {
+      "fileName": "IMG_2366.JPG",
+      "relativePath": "Part 3/IMG_2366.JPG",
+      "ingestedAt": "2026-12-31T09:18:43.892Z",
+      "cardIds": [
+        "milkvita-2023-q2",
+        "milkvita-2023-q3",
+        "milkvita-2023-q4",
+        "milkvita-2023-q5",
+        "milkvita-2023-q6",
+        "milkvita-2023-q7"
+      ],
+      "status": "ingested"
+    },
+    "01ac984d03dcbc019da07b16f15394df69d7c5502c613899dee3e24d968f04e7": {
+      "fileName": "IMG_2367.JPG",
+      "relativePath": "Part 3/IMG_2367.JPG",
+      "ingestedAt": "2026-12-31T09:18:43.892Z",
+      "cardIds": [
+        "milkvita-2023-q8",
+        "dmtcl-2023-q1",
+        "dmtcl-2023-q2",
+        "dmtcl-2023-q3"
       ],
       "status": "ingested"
     }
