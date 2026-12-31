@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "inboxDir": "G:\\My Drive\\Studyos",
-  "lastRunAt": "2026-12-31T13:59:02.881Z",
+  "lastRunAt": "2026-12-31T14:02:39.942Z",
   "processedFiles": {
     "551b2fee1a3612230e6aea01f2f413ea4c452dc81b9722cafcfbb3dc2662dd73": {
       "fileName": "File_000.png",
@@ -1853,6 +1853,83 @@
         "mra-sco-2023-q9",
         "mra-sco-2023-q10",
         "mra-sco-2023-q11"
+      ],
+      "status": "ingested"
+    },
+    "4e425451fd2f94a2ae5c18ae431459fd6e9d114b662d249708476f9cccb8e381": {
+      "fileName": "IMG_2424.JPG",
+      "relativePath": "Part 3/IMG_2424.JPG",
+      "ingestedAt": "2026-12-31T14:02:39.942Z",
+      "cardIds": [
+        "sgfl-2023-q1",
+        "sgfl-2023-q2",
+        "sgfl-2023-q3"
+      ],
+      "status": "ingested"
+    },
+    "fcbb74f33b050e85eec5664c2d78d51d123cf003201942f116be7ae60d43e422": {
+      "fileName": "IMG_2425.JPG",
+      "relativePath": "Part 3/IMG_2425.JPG",
+      "ingestedAt": "2026-12-31T14:02:39.942Z",
+      "cardIds": [
+        "sgfl-2023-q4",
+        "sgfl-2023-q5",
+        "sgfl-2023-q6"
+      ],
+      "status": "ingested"
+    },
+    "4ccfbfa4dcc88c1bcfc66e52295b20ffab3fd445f2eac9c75b868e5b82845f0f": {
+      "fileName": "IMG_2426.JPG",
+      "relativePath": "Part 3/IMG_2426.JPG",
+      "ingestedAt": "2026-12-31T14:02:39.942Z",
+      "cardIds": [
+        "sgfl-2023-q7",
+        "btcl-am-2023-q1",
+        "btcl-am-2023-q2",
+        "btcl-am-2023-q3",
+        "btcl-am-2023-q4"
+      ],
+      "status": "ingested"
+    },
+    "d8424ebe1cc0f6cb7766672577422ded4910f91ef12d7bef90a486cf068dd1be": {
+      "fileName": "IMG_2427.JPG",
+      "relativePath": "Part 3/IMG_2427.JPG",
+      "ingestedAt": "2026-12-31T14:02:39.942Z",
+      "cardIds": [
+        "btcl-am-2023-q5",
+        "btcl-am-2023-q6",
+        "mol-ame-2023-q1",
+        "mol-ame-2023-q2",
+        "mol-ame-2023-q3",
+        "mol-ame-2023-q4",
+        "mol-ame-2023-q5"
+      ],
+      "status": "ingested"
+    },
+    "5ff47a30efa3131123d0c337b6950c53bf95ccb5ac7c75c4c1250c20ba87b2d0": {
+      "fileName": "IMG_2428.JPG",
+      "relativePath": "Part 3/IMG_2428.JPG",
+      "ingestedAt": "2026-12-31T14:02:39.942Z",
+      "cardIds": [
+        "mol-ame-2023-q6",
+        "mol-ame-2023-q7",
+        "mol-ame-2023-q8",
+        "mol-ame-2023-q9",
+        "mol-ame-2023-q10",
+        "barc-prog-2023-q1"
+      ],
+      "status": "ingested"
+    },
+    "7c8f188a3f42fe133ae3708096255b1e0b44854dbf063ba0bd2ee0bfb2115d90": {
+      "fileName": "IMG_2429.JPG",
+      "relativePath": "Part 3/IMG_2429.JPG",
+      "ingestedAt": "2026-12-31T14:02:39.942Z",
+      "cardIds": [
+        "barc-prog-2023-q2",
+        "barc-prog-2023-q3",
+        "skit-ap-2023-q1",
+        "skit-ap-2023-q2",
+        "skit-ap-2023-q3"
       ],
       "status": "ingested"
     }
